@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DispatchDesk · Operator Console</title>
+<style>
+:root{
+  --canvas:#FFFFFF; --surface:#F6F9F7; --border:#DCE5DF; --ink:#111C16; --ink2:#46594E;
+  --green:#166534; --mint:#DCFCE7; --red:#B91C1C; --red-bg:#FEF2F2; --amber:#92400E; --amber-bg:#FEF3C7; --amber-bd:#F5D98B;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+button,input,select{font:inherit;color:inherit}
+.bar{display:flex;align-items:center;gap:14px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--canvas);flex-wrap:wrap}
+.bar.sub{background:var(--surface);gap:8px}
+.brand{font-weight:650;letter-spacing:.1px}
+.brand small{color:var(--ink2);font-weight:500;margin-left:6px}
+.sp{flex:1}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:2px 9px;font-size:12px;background:var(--canvas);white-space:nowrap}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:var(--ink2)}
+.badge.live{border-color:var(--green);color:var(--green);background:var(--mint)} .badge.live .dot{background:var(--green)}
+.badge.wait{border-color:var(--amber-bd);color:var(--amber);background:var(--amber-bg)} .badge.wait .dot{background:var(--amber)}
+.badge.bad{border-color:var(--red);color:var(--red);background:var(--red-bg)} .badge.bad .dot{background:var(--red)}
+.chaos{display:flex;align-items:center;gap:12px}
+.sw{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;color:var(--ink2)}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw .track{width:30px;height:17px;border-radius:999px;background:#C9D6CE;position:relative;transition:background .12s}
+.sw .track::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .12s}
+.sw input:checked + .track{background:var(--green)} .sw input:checked + .track::after{transform:translateX(13px)}
+.sw input:checked ~ .lbl{color:var(--ink);font-weight:600}
+.sw input:focus-visible + .track{outline:2px solid var(--green);outline-offset:2px}
+.btn{border:1px solid var(--border);background:var(--canvas);border-radius:6px;padding:4px 11px;cursor:pointer}
+.btn:hover{border-color:var(--green)} .btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:#14532d}
+.inp{border:1px solid var(--border);border-radius:6px;padding:4px 8px;background:var(--canvas);min-width:0}
+.inp:focus{outline:2px solid var(--mint);border-color:var(--green)}
+#utter{flex:1;min-width:220px}
+.muted{color:var(--ink2)} .mono{font-family:var(--mono)}
+a.lnk{color:var(--green);text-decoration:none;border-bottom:1px solid var(--mint)} a.lnk:hover{border-color:var(--green)}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:12px;padding:12px;min-height:0}
+.col{display:grid;gap:12px;min-height:0}
+.col.right{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.panel{border:1px solid var(--border);border-radius:8px;background:var(--canvas);display:flex;flex-direction:column;min-height:0;min-width:0}
+.panel>h2{margin:0;padding:8px 12px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);border-bottom:1px solid var(--border);background:var(--surface);border-radius:8px 8px 0 0;display:flex;align-items:center;gap:8px}
+.panel>h2 .n{margin-left:auto;font-family:var(--mono);letter-spacing:0;text-transform:none;color:var(--ink)}
+.body{overflow:auto;padding:10px 12px;min-height:0;flex:1}
+.empty{color:var(--ink2);padding:18px 4px}
+.sess{border:1px solid var(--border);border-radius:8px;margin-bottom:12px;overflow:hidden}
+.sess.active{border-color:var(--green)}
+.sess>.hd{display:flex;gap:10px;align-items:center;padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--border);cursor:pointer;flex-wrap:wrap}
+.sess>.hd b{font-family:var(--mono);font-weight:600}
+.turn{padding:9px 10px;border-bottom:1px solid var(--border)} .turn:last-child{border-bottom:0}
+.turn.blocked{box-shadow:inset 3px 0 0 var(--red)} .turn.confirm{box-shadow:inset 3px 0 0 #D97706} .turn.ok{box-shadow:inset 3px 0 0 var(--green)}
+.line{display:flex;gap:8px;margin:2px 0}
+.who{flex:0 0 52px;color:var(--ink2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.say{white-space:pre-wrap;overflow-wrap:anywhere}
+.line.agent .say{color:var(--ink)} .line.caller .say{color:var(--ink2)}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0 60px}
+.pill{font-family:var(--mono);font-size:11px;border:1px solid var(--border);background:var(--surface);border-radius:5px;padding:1px 6px;color:var(--ink2)}
+.pill b{color:var(--ink);font-weight:600}
+.tool{font-size:11px;border-radius:5px;padding:1px 7px;border:1px solid;display:inline-flex;gap:5px;align-items:center}
+.tool.ok{color:var(--green);background:var(--mint);border-color:#B7E4C7}
+.tool.blocked{color:var(--red);background:var(--red-bg);border-color:#F3B4B4}
+.tool.confirm{color:var(--amber);background:var(--amber-bg);border-color:var(--amber-bd)}
+.tool.neutral{color:var(--ink2);background:var(--surface);border-color:var(--border)}
+.path{font-size:11px;color:var(--ink2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-bottom:10px}
+.kv dt{color:var(--ink2)} .kv dd{margin:0;font-family:var(--mono)}
+.sec{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);margin:10px 0 5px}
+.fact{display:flex;gap:6px;align-items:baseline;padding:3px 0;border-bottom:1px dashed var(--border);font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.fact .e{color:var(--ink2)} .fact .v{color:var(--ink);font-weight:600}
+.fact.new{background:var(--mint);border-color:#B7E4C7;padding:3px 6px;border-radius:4px;margin-bottom:3px;border-bottom:1px solid #B7E4C7}
+.tk{border:1px solid var(--border);border-radius:8px;padding:9px 10px;margin-bottom:9px;background:var(--canvas)}
+.tk.hot{border-color:#F3B4B4;background:var(--red-bg)}
+.tk .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tk .top .t{margin-left:auto;color:var(--ink2);font-size:11px}
+.code{font-family:var(--mono);font-size:11px;border:1px solid var(--border);border-radius:5px;padding:1px 6px;background:var(--surface)}
+.code.red{color:var(--red);border-color:#F3B4B4;background:#fff}
+.tk .sum{margin:6px 0;color:var(--ink)}
+.tk .ctx{color:var(--ink2);font-size:12px;border-left:2px solid var(--border);padding-left:8px;margin:6px 0;overflow-wrap:anywhere}
+.tk .act{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.note{font-size:12px;color:var(--ink2)}
+.toast{position:fixed;right:14px;bottom:14px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:7px;font-size:12px;max-width:420px;opacity:0;transform:translateY(6px);transition:all .15s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">DispatchDesk<small>Operator Console</small></div>
+  <span id="ws" class="badge wait"><span class="dot"></span><span id="wsTxt">RECONNECTING</span></span>
+  <span id="llm" class="badge" title="LLM currently answering calls"><span class="muted">LLM</span> <span id="llmTxt" class="mono">…</span></span>
+  <span id="circuit" class="badge" title="ERP circuit breaker"><span class="muted">ERP circuit</span> <span id="circuitTxt" class="mono">…</span></span>
+  <span class="sp"></span>
+  <div class="chaos" title="Live fault injection on the legacy ERP (POST /chaos)">
+    <label class="sw"><input type="checkbox" id="chaos503"><span class="track"></span><span class="lbl">Force 503 Outage</span></label>
+    <label class="sw"><input type="checkbox" id="chaosLag"><span class="track"></span><span class="lbl">Inject 1200ms ERP Lag</span></label>
+    <span id="chaosStat" class="note mono"></span>
+    <input id="adminKey" class="inp" type="password" placeholder="X-Admin-Key" size="14" autocomplete="off" hidden>
+  </div>
+</header>
+
+<div class="bar sub">
+  <span class="muted">Simulated turn</span>
+  <select id="phone" class="inp" title="Caller number for the new session">
+    <option value="+91 98765-43210">+91 98765-43210 · Sharma Auto (3 orders)</option>
+    <option value="09820011224">098200 11224 · Bharat Pharma (ORD-8842)</option>
+    <option value="098765 43211">098765 43211 · Sharmaji Traders (ORD-8857)</option>
+    <option value="">Anonymous · no caller ID</option>
+    <option value="__custom">Other number…</option>
+  </select>
+  <input id="phoneCustom" class="inp" placeholder="+91 …" size="16" hidden>
+  <button id="start" class="btn primary">Start New Session</button>
+  <input id="utter" class="inp" placeholder="Caller says… (Enter to send)" autocomplete="off">
+  <button id="send" class="btn">Send</button>
+  <button id="end" class="btn" disabled>End session</button>
+  <span id="runnerMsg" class="note"></span>
+  <span class="sp"></span>
+  <button id="bindVoice" class="btn" title="The next /audio call is bound to this caller number">Use for voice calls</button>
+  <a class="lnk" href="/try/" target="_blank" rel="noopener">Open mic client ↗</a>
+</div>
+
+<main>
+  <section class="col">
+    <div class="panel" style="flex:1">
+      <h2>Live transcript &amp; per-turn telemetry <span class="n" id="turnCount">0 turns</span></h2>
+      <div class="body" id="transcript"></div>
+    </div>
+  </section>
+  <section class="col right">
+    <div class="panel">
+      <h2>Mnemo memory inspector <span class="n" id="memSess"></span></h2>
+      <div class="body" id="memory"></div>
+    </div>
+    <div class="panel">
+      <h2>HITL escalation queue <span class="n" id="tkCount">0 open</span></h2>
+      <div class="body" id="tickets"></div>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+"use strict";
+window.__errs = [];
+window.addEventListener("error", e => window.__errs.push(String(e.message)));
+window.addEventListener("unhandledrejection", e => window.__errs.push("unhandled: " + String(e.reason)));
+
+// ---------------------------------------------------------------- helpers
+const $ = (s, el = document) => el.querySelector(s);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") e.className = v;
+    else if (k === "on") for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return e;
+}
+const fmtMs = v => v < 1 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : String(Math.round(v));
+const maskPhone = p => p ? "******" + String(p).slice(-4) : "unknown";
+const clock = ts => { try { return new Date(ts).toLocaleTimeString([], {hour12: false}); } catch { return ""; } };
+let toastTimer;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 3500); }
+const adminKey = () => sessionStorage.getItem("adminKey") || "";
+async function api(method, path, body) {
+  const headers = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (adminKey()) headers["X-Admin-Key"] = adminKey();
+  const res = await fetch(path, {method, headers, body: body === undefined ? undefined : JSON.stringify(body)});
+  let data = null; try { data = await res.json(); } catch {}
+  if (!res.ok) { const d = data && data.detail; throw Object.assign(new Error(typeof d === "string" ? d : `HTTP ${res.status}`), {status: res.status}); }
+  return data;
+}
+
+// ---------------------------------------------------------------- state
+const sessions = new Map();          // sid -> {id, phone_masked, recalled[], recall_ms, verified, started_ts, turns[], closed}
+const tickets = new Map();           // ticket_id -> ticket (OPEN only)
+let activeSid = null;
+let dirty = false;
+const ensure = sid => { if (!sessions.has(sid)) sessions.set(sid, {id: sid, turns: [], recalled: [], phone_masked: null, closed: null}); return sessions.get(sid); };
+function schedule() { if (!dirty) { dirty = true; requestAnimationFrame(() => { dirty = false; render(); }); } }
+
+function onEvent(ev) {
+  const d = ev.data || {}, sid = ev.session_id;
+  switch (ev.type) {
+    case "session.started": {
+      const s = ensure(sid);
+      Object.assign(s, {phone_masked: d.phone_masked, recalled: d.recalled_facts || [], recall_ms: d.mnemo_recall_ms,
+                        verified: d.verified, started_ts: ev.ts});
+      activeSid = sid; break;
+    }
+    case "turn": {
+      const s = ensure(sid);
+      s.phone_masked = s.phone_masked || d.phone_masked;
+      if (d.recalled_facts && d.recalled_facts.length) s.recalled = d.recalled_facts;
+      const i = s.turns.findIndex(t => t.turn_index === d.turn_index);
+      if (i >= 0) s.turns[i] = d; else s.turns.push(d);
+      s.turns.sort((a, b) => a.turn_index - b.turn_index);
+      if (!activeSid) activeSid = sid;
+      break;
+    }
+    case "turn.updated": {   // late measurements on the live audio path (TTS time-to-first-audio)
+      const s = sessions.get(sid), t = s && s.turns.find(x => x.id === d.id);
+      if (t) Object.assign(t, d);
+      break;
+    }
+    case "session.closed": ensure(sid).closed = {...d, ts: ev.ts}; break;
+    case "hitl.ticket": if (d.status === "OPEN") tickets.set(d.ticket_id, d); break;
+    default: break;
+  }
+  schedule();
+}
+
+// ---------------------------------------------------------------- rendering
+function toolBadge(c) {
+  const code = c.code || "";
+  let cls = "neutral", label = code || c.error || "—";
+  if (c.allowed === true) { cls = "ok"; label = "ALLOWED"; }
+  else if (code === "POLICY_NEEDS_CONFIRMATION") { cls = "confirm"; label = "NEEDS_CONFIRMATION"; }
+  else if (code.startsWith("POLICY_BLOCKED")) { cls = "blocked"; label = code.replace(/^POLICY_/, ""); }
+  else if (code === "UPSTREAM_OUTAGE") { cls = "blocked"; label = "503 OUTAGE"; }
+  else if (c.error) label = c.error;
+  return h("span", {class: "tool " + cls, title: c.args ? JSON.stringify(c.args) : ""}, h("b", null, c.tool), label,
+           c.ticket_id ? h("span", {class: "mono"}, c.ticket_id) : null);
+}
+function turnClass(t) {
+  const st = t.policy_status || "";
+  if (st.startsWith("POLICY_BLOCKED") || st === "UPSTREAM_OUTAGE") return "blocked";
+  if (st === "POLICY_NEEDS_CONFIRMATION") return "confirm";
+  if (st === "ALLOWED") return "ok";
+  return "";
+}
+function pill(label, v) { return v == null ? null : h("span", {class: "pill"}, label + " ", h("b", null, fmtMs(v)), " ms"); }
+
+function renderTurn(t) {
+  return h("div", {class: "turn " + turnClass(t)},
+    h("div", {class: "line caller"}, h("span", {class: "who"}, "Caller"), h("span", {class: "say"}, t.utterance)),
+    h("div", {class: "line agent"}, h("span", {class: "who"}, "Agent"), h("span", {class: "say"}, t.reply)),
+    h("div", {class: "pills"},
+      pill("Total", t.total_ms), pill("Mnemo", t.mnemo_recall_ms), pill("ERP", t.erp_ms), pill("LLM TTFT", t.llm_ttft_ms),
+      pill("STT", t.stt_ms), pill("TTS", t.tts_ttfa_ms),
+      (t.tool_calls || []).map(toolBadge),
+      h("span", {class: "path"}, t.path)));
+}
+
+function renderTranscript() {
+  const box = $("#transcript"), all = [...sessions.values()].sort((a, b) => (b.started_ts || "").localeCompare(a.started_ts || ""));
+  box.replaceChildren();
+  let n = 0;
+  if (!all.length) box.append(h("div", {class: "empty"}, "No calls yet. Start a simulated session above, or place a voice call; turns stream in here live."));
+  for (const s of all.slice(0, 30)) {
+    n += s.turns.length;
+    const hd = h("div", {class: "hd", on: {click: () => { activeSid = s.id; schedule(); }}},
+      h("b", null, s.id), h("span", {class: "mono"}, s.phone_masked || "anonymous"),
+      s.verified && (s.verified.verified_phone || s.verified.verified_order_id)
+        ? h("span", {class: "tool ok"}, "caller verified") : h("span", {class: "tool neutral"}, "unverified"),
+      h("span", {class: "muted"}, s.started_ts ? clock(s.started_ts) : ""),
+      h("span", {class: "sp"}), h("span", {class: "muted"}, s.closed ? `closed · ${s.closed.turns} turns` : "live"));
+    const el = h("div", {class: "sess" + (s.id === activeSid ? " active" : "")}, hd, s.turns.map(renderTurn));
+    if (!s.turns.length) el.append(h("div", {class: "turn muted"}, "Waiting for the first turn…"));
+    box.append(el);
+  }
+  $("#turnCount").textContent = `${n} turn${n === 1 ? "" : "s"}`;
+}
+
+function factRow(line, cls) {
+  const m = /^(.*?)\.([^.=\s]+) = (.*)$/.exec(line);
+  return m ? h("div", {class: "fact " + (cls || "")}, h("span", {class: "e"}, m[1] + "."), h("span", null, m[2] + " ="), h("span", {class: "v"}, m[3]))
+           : h("div", {class: "fact " + (cls || "")}, line);
+}
+function renderMemory() {
+  const box = $("#memory"), s = sessions.get(activeSid);
+  box.replaceChildren();
+  $("#memSess").textContent = s ? s.id : "";
+  if (!s) { box.append(h("div", {class: "empty"}, "Select or start a session to inspect what Mnemo recalled for the caller.")); return; }
+  const recalls = s.turns.filter(t => t.mnemo_recall_ms != null).map(t => `turn ${t.turn_index}: ${fmtMs(t.mnemo_recall_ms)} ms`);
+  box.append(h("dl", {class: "kv"},
+    h("dt", null, "Caller"), h("dd", null, s.phone_masked || "anonymous (no caller ID)"),
+    h("dt", null, "Verified"), h("dd", null, s.verified && s.verified.verified_phone ? "caller-ID phone" : s.verified && s.verified.verified_order_id ? "order " + s.verified.verified_order_id : "no"),
+    h("dt", null, "Session-start recall"), h("dd", null, s.recall_ms != null ? fmtMs(s.recall_ms) + " ms" : "n/a (no caller ID)"),
+    recalls.length ? [h("dt", null, "Recall in turns"), h("dd", null, recalls.join(" · "))] : null));
+  box.append(h("div", {class: "sec"}, `Recalled at call start (${s.recalled.length})`));
+  if (s.recalled.length) s.recalled.forEach(f => box.append(factRow(f)));
+  else box.append(h("div", {class: "note"}, "Nothing remembered for this caller (first call, or anonymous)."));
+  box.append(h("div", {class: "sec"}, "Committed on close"));
+  if (!s.closed) box.append(h("div", {class: "note"}, "Session still open. Facts are extracted and written to Mnemo when it ends."));
+  else {
+    const w = s.closed.facts_written || [];
+    box.append(h("div", {class: "note", style: "margin-bottom:5px"}, `${w.length} fact${w.length === 1 ? "" : "s"} written in ${fmtMs(s.closed.mnemo_write_ms || 0)} ms`));
+    w.forEach(f => box.append(factRow(f, "new")));
+  }
+}
+
+const REASONS = {
+  POLICY_BLOCKED_CREDIT_CAP: ["Credit over INR 2,000 cap", true],
+  POLICY_BLOCKED_UNKNOWN_STATUS: ["Unknown order status", true],
+  POLICY_BLOCKED_LOCKED_STATUS: ["Order locked", true],
+  POLICY_BLOCKED_UNVERIFIED: ["Caller not verified", true],
+  UPSTREAM_OUTAGE: ["503 outage / circuit open", true],
+  LLM_UNAVAILABLE: ["LLM degraded (e.g. 429)", false],
+  LLM_LOOP_EXHAUSTED: ["Agent loop exhausted", false],
+  CALLER_REQUESTED_HUMAN: ["Caller asked for a human", false],
+};
+function renderTickets() {
+  const box = $("#tickets"), list = [...tickets.values()].sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+  box.replaceChildren();
+  $("#tkCount").textContent = `${list.length} open`;
+  if (!list.length) box.append(h("div", {class: "empty"}, "No open escalations."));
+  for (const t of list) {
+    const [label, hot] = REASONS[t.reason_code] || [t.reason_code, t.reason_code.startsWith("POLICY_BLOCKED")];
+    const ctx = t.context || {}, facts = (ctx.recalled_facts || []).slice(0, 3);
+    box.append(h("div", {class: "tk" + (hot ? " hot" : "")},
+      h("div", {class: "top"}, h("span", {class: "code" + (hot ? " red" : "")}, t.reason_code), h("span", {class: "muted"}, t.priority),
+        h("span", {class: "t"}, clock(t.created_at))),
+      h("div", {class: "sum"}, label + (t.order_id ? " · " + t.order_id : "") + " · " + maskPhone(t.caller_phone)),
+      h("div", {class: "note"}, t.summary),
+      (ctx.last_utterance || facts.length) ? h("div", {class: "ctx"},
+        ctx.last_utterance ? h("div", null, "Caller: “" + ctx.last_utterance + "”") : null,
+        h("div", null, facts.length ? "Mnemo: " + facts.join(" · ") + ((ctx.recalled_facts || []).length > 3 ? " …" : "") : "Mnemo: nothing recalled"),
+        ctx.failed_endpoint ? h("div", {class: "mono"}, `${ctx.failed_endpoint} · ${ctx.attempts} attempt(s) · ${ctx.last_error}`) : null) : null,
+      h("div", {class: "act"}, h("span", {class: "mono muted"}, t.ticket_id),
+        h("button", {class: "btn primary", on: {click: ev => resolveTicket(t.ticket_id, ev.currentTarget)}}, "Mark Resolved"))));
+  }
+}
+function render() { renderTranscript(); renderMemory(); renderTickets(); }
+
+async function resolveTicket(id, btn) {
+  btn.disabled = true;
+  try { await api("POST", `/tickets/${encodeURIComponent(id)}/resolve`); tickets.delete(id); toast(`${id} resolved`); }
+  catch (e) { toast(`Could not resolve ${id}: ${e.message}`); await syncTickets(); }
+  schedule();
+}
+async function syncTickets() {
+  try { const list = await api("GET", "/tickets?status=OPEN"); tickets.clear(); list.forEach(t => tickets.set(t.ticket_id, t)); schedule(); } catch {}
+}
+
+// ---------------------------------------------------------------- live feed
+let ws, wsRetry = 0;
+function connect() {
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/operator`);
+  ws.onopen = () => { wsRetry = 0; setWs(true); setTimeout(syncTickets, 700); };   // after the backlog replay
+  ws.onmessage = m => { try { onEvent(JSON.parse(m.data)); } catch (e) { window.__errs.push("bad event: " + e.message); } };
+  ws.onclose = () => { setWs(false); setTimeout(connect, Math.min(5000, 800 * ++wsRetry)); };
+  ws.onerror = () => ws.close();
+}
+function setWs(up) {
+  $("#ws").className = "badge " + (up ? "live" : "wait");
+  $("#wsTxt").textContent = up ? "LIVE" : "RECONNECTING";
+}
+
+// ---------------------------------------------------------------- health + chaos
+async function pollHealth() {
+  try {
+    const hl = await api("GET", "/health");
+    $("#llmTxt").textContent = hl.llm || "unknown";
+    const c = hl.erp_circuit || "?";
+    $("#circuitTxt").textContent = c.toUpperCase();
+    $("#circuit").className = "badge " + (c === "closed" ? "live" : c === "open" ? "bad" : "wait");
+    $("#adminKey").hidden = !hl.admin_auth;
+  } catch { $("#llmTxt").textContent = "server unreachable"; }
+}
+async function pollChaos() {
+  try {
+    const c = await api("GET", "/chaos");
+    $("#chaos503").checked = c.chaos_503_rate >= 1;
+    $("#chaosLag").checked = c.chaos_delay_ms >= 1200;
+    $("#chaosStat").textContent = `${c.injected_503s} injected / ${c.requests_seen} ERP reqs`;
+  } catch (e) { $("#chaosStat").textContent = e.status === 401 ? "admin key required" : "chaos n/a"; }
+}
+async function setChaos(body) {
+  try { await api("POST", "/chaos", body); } catch (e) { toast(e.status === 401 ? "Enter the admin key (X-Admin-Key) first." : "Chaos update failed: " + e.message); }
+  pollChaos();
+}
+$("#chaos503").addEventListener("change", e => setChaos({chaos_503_rate: e.target.checked ? 1.0 : 0.0}));
+$("#chaosLag").addEventListener("change", e => setChaos({chaos_delay_ms: e.target.checked ? 1200 : 0}));
+$("#adminKey").value = adminKey();
+$("#adminKey").addEventListener("change", e => { sessionStorage.setItem("adminKey", e.target.value); pollChaos(); });
+
+// ---------------------------------------------------------------- simulated turn runner
+const runner = {sid: null};
+const callerPhone = () => { const v = $("#phone").value; return v === "__custom" ? ($("#phoneCustom").value.trim() || null) : (v || null); };
+const say = m => { $("#runnerMsg").textContent = m; };
+function setRunner(sid) { runner.sid = sid; $("#end").disabled = !sid; say(sid ? `session ${sid}` : ""); }
+$("#phone").addEventListener("change", () => { $("#phoneCustom").hidden = $("#phone").value !== "__custom"; });
+
+async function startSession() {
+  if (runner.sid) await endSession(true);
+  const r = await api("POST", "/sessions", {phone: callerPhone()});
+  setRunner(r.session_id); activeSid = r.session_id; schedule();
+  return r.session_id;
+}
+async function endSession(quiet) {
+  const sid = runner.sid; if (!sid) return;
+  setRunner(null);
+  try { await api("DELETE", `/sessions/${sid}`); } catch (e) { if (!quiet) toast("End session: " + e.message); }
+}
+async function sendTurn() {
+  const box = $("#utter"), text = box.value.trim(); if (!text) return;
+  $("#send").disabled = true; say("thinking…");
+  try {
+    const sid = runner.sid || await startSession();
+    box.value = "";
+    const r = await api("POST", `/sessions/${sid}/turns`, {utterance: text});
+    onEvent({type: "turn", session_id: sid, data: r.turn});       // idempotent with the WS copy
+    say(`session ${sid}` + (r.handoff ? " · handed to a human" : ""));
+  } catch (e) { say("error: " + e.message); }
+  finally { $("#send").disabled = false; box.focus(); }
+}
+$("#start").addEventListener("click", async () => { try { await startSession(); $("#utter").focus(); } catch (e) { say("error: " + e.message); } });
+$("#send").addEventListener("click", sendTurn);
+$("#end").addEventListener("click", () => endSession(false));
+$("#utter").addEventListener("keydown", e => { if (e.key === "Enter") sendTurn(); });
+$("#bindVoice").addEventListener("click", async () => {
+  try { const r = await api("POST", "/voice/caller", {phone: callerPhone()}); toast(r.phone ? `Next voice call is bound to ${maskPhone(r.phone)}` : "Voice calls will be anonymous"); }
+  catch (e) { toast("Could not bind caller: " + e.message); }
+});
+
+// ---------------------------------------------------------------- boot
+connect(); syncTickets(); pollHealth(); pollChaos(); render();
+setInterval(pollHealth, 5000); setInterval(pollChaos, 4000);
+</script>
+</body>
+</html>
