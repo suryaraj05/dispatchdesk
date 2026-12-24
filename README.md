@@ -21,7 +21,7 @@ flowchart LR
 
 ## Run it locally
 
-One-time setup (Python 3.11+): `python -m venv .venv`, then `.\.venv\Scripts\pip install -r requirements.txt` and `.\.venv\Scripts\pip install -e <path-to-mnemo>`. VoxGraph is imported from `VOXGRAPH_PATH` (see [docs/RUNBOOK.md](docs/RUNBOOK.md)). Then, in three terminals:
+One-time setup (Python 3.11+): `python -m venv .venv`, then `.\.venv\Scripts\pip install -r requirements.txt` and `.\.venv\Scripts\pip install -e <path-to-mnemo>`. VoxGraph is imported from `VOXGRAPH_PATH` (see [docs/runbook.md](docs/runbook.md)). Then, in three terminals:
 
 ```powershell
 .\.venv\Scripts\python.exe -m legacy_erp                                  # 1. messy ERP on :8001 (reseeds on start)
