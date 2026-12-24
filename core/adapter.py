@@ -13,6 +13,8 @@ from enum import Enum
 import httpx
 from pydantic import BaseModel
 
+from core.observability import span
+
 #: Set to a list to collect the wall-clock ms of every ERP request made in this task.
 erp_timings: ContextVar[list[float] | None] = ContextVar("erp_timings", default=None)
 
@@ -212,33 +214,35 @@ class ERPClient:
         Wall-clock time of the whole call (retries and backoff included) is appended to the list in
         `erp_timings`, if one is set, so telemetry can report real per-turn `erp_ms`."""
         t0 = time.perf_counter()
-        try:
-            if not self.breaker.allow():  # circuit open: do not touch the ERP at all
-                raise UpstreamOutageError(operation, 0, "circuit open", endpoint=f"{method} {path}")
-            attempts = self.max_retries + 1
-            last_error = "unknown"
-            for attempt in range(attempts):
-                try:
-                    resp = await self._client.request(method, path, **kwargs)
-                    if resp.status_code != 503:
-                        self.breaker.record_success()
-                        return resp
-                    last_error = "HTTP 503"
-                except httpx.TimeoutException:
-                    last_error = "timeout"
-                except httpx.TransportError as exc:
-                    last_error = f"transport error ({type(exc).__name__})"
-                if attempt < self.max_retries:
-                    await asyncio.sleep(self.backoff_base * (2**attempt))
-            self.breaker.record_failure()
-            raise UpstreamOutageError(operation, attempts, last_error, endpoint=f"{method} {path}")
-        except asyncio.CancelledError:  # e.g. caller barged in mid-request: don't wedge a half-open probe
-            self.breaker._probing = False
-            raise
-        finally:
-            sink = erp_timings.get()
-            if sink is not None:
-                sink.append((time.perf_counter() - t0) * 1000.0)
+        with span("erp_call_with_breaker", operation=operation, circuit_breaker=self.breaker.state) as erp_span:
+            try:
+                if not self.breaker.allow():  # circuit open: do not touch the ERP at all
+                    raise UpstreamOutageError(operation, 0, "circuit open", endpoint=f"{method} {path}")
+                attempts = self.max_retries + 1
+                last_error = "unknown"
+                for attempt in range(attempts):
+                    try:
+                        resp = await self._client.request(method, path, **kwargs)
+                        if resp.status_code != 503:
+                            self.breaker.record_success()
+                            return resp
+                        last_error = "HTTP 503"
+                    except httpx.TimeoutException:
+                        last_error = "timeout"
+                    except httpx.TransportError as exc:
+                        last_error = f"transport error ({type(exc).__name__})"
+                    if attempt < self.max_retries:
+                        await asyncio.sleep(self.backoff_base * (2**attempt))
+                self.breaker.record_failure()
+                raise UpstreamOutageError(operation, attempts, last_error, endpoint=f"{method} {path}")
+            except asyncio.CancelledError:  # e.g. caller barged in mid-request: don't wedge a half-open probe
+                self.breaker._probing = False
+                raise
+            finally:
+                erp_span.update(metadata={"circuit_breaker": self.breaker.state, "erp_ms": (time.perf_counter() - t0) * 1000.0})
+                sink = erp_timings.get()
+                if sink is not None:
+                    sink.append((time.perf_counter() - t0) * 1000.0)
 
     @staticmethod
     def _check(resp: httpx.Response) -> None:

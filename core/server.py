@@ -14,6 +14,9 @@
   GET/POST /voice/caller                 caller number the next /audio connection is bound to
   /try                                   VoxGraph's browser mic client, talking to this server's /audio
   GET  /health                           liveness, LLM in use, ERP circuit-breaker state, admin_auth flag
+  GET  /healthz                          Cloud Run probe: {"status":"ok"}, no external calls
+  GET  /evals, /demo                     read-only eval showcase (evals/latest_results.json)
+  GET  /fde/{doc}                        FDE markdown: scoping_doc.md, runbook.md, postmortem.md
 
 Auth: if ADMIN_API_KEY is set, /config/apply, /config/test and /chaos require the X-Admin-Key header. Every
 other route (sessions, tickets, /ws/operator, /audio, /console) is unauthenticated: bind to localhost or put
@@ -26,14 +29,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from core import admin, telemetry, voice_gateway
+from core import admin, showcase, telemetry, voice_gateway
 from core.adapter import ERPClient
 from core.hitl import HitlStore
-from core.llm import VoxGraphLLM, ensure_voxgraph_importable
+from core.llm import MissingVoxGraphLLM, VoxGraphLLM, ensure_voxgraph_importable, voxgraph_available
 from core.memory import CallerMemory
 from core.orchestrator import DispatchOrchestrator, mask_phone
 from core.policy import DispatchToolbox
@@ -58,10 +61,12 @@ async def lifespan(app: FastAPI):
     memory = CallerMemory()
     app.state.bus, app.state.telemetry, app.state.hitl, app.state.erp = bus, store, hitl, erp
     app.state.sessions = {}
+    llm = VoxGraphLLM() if voxgraph_available() else MissingVoxGraphLLM()
     app.state.orchestrator = build_orchestrator(
-        erp=erp, hitl=hitl, memory=memory, llm=VoxGraphLLM(), store=store, bus=bus
+        erp=erp, hitl=hitl, memory=memory, llm=llm, store=store, bus=bus
     )
-    voice_gateway.install()
+    if voxgraph_available():
+        voice_gateway.install()
     try:
         yield
     finally:
@@ -79,13 +84,15 @@ class TurnIn(BaseModel):
 
 
 def create_app() -> FastAPI:
-    vox_root = ensure_voxgraph_importable()
+    vox_root = ensure_voxgraph_importable() if voxgraph_available() else None
 
     app = FastAPI(title="DispatchDesk", lifespan=lifespan)
     app.include_router(telemetry.router)
-    app.include_router(admin.build_router())  # /config/health|test|apply (partial-update apply, optional admin key)
+    if vox_root is not None:
+        app.include_router(admin.build_router())  # /config/health|test|apply (partial-update apply, optional admin key)
     app.include_router(admin.build_chaos_proxy())  # /chaos -> legacy ERP (optional admin key)
-    app.websocket("/audio")(voice_gateway.audio_gateway)
+    if vox_root is not None:
+        app.websocket("/audio")(voice_gateway.audio_gateway)
     app.state.voice_phone = None  # default caller number for /audio connections that send no ?phone=
 
     @app.get("/console", include_in_schema=False)
@@ -101,6 +108,23 @@ def create_app() -> FastAPI:
         """Which caller number the next /audio connection is bound to (VoxGraph's mic page sends no ?phone=)."""
         app.state.voice_phone = body.phone or None
         return {"phone": app.state.voice_phone}
+
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse("/evals", status_code=302)
+
+    @app.get("/healthz")
+    def healthz():
+        return showcase.healthz_response()
+
+    @app.get("/evals", include_in_schema=False)
+    @app.get("/demo", include_in_schema=False)
+    def evals_page():
+        return showcase.evals_response()
+
+    @app.get("/fde/{name}", include_in_schema=False)
+    def fde_doc(name: str):
+        return showcase.doc_response(name)
 
     @app.get("/health")
     def health():
@@ -156,9 +180,10 @@ def create_app() -> FastAPI:
 
     # VoxGraph's own browser mic client (a built SPA that opens ws://<this host>/audio). Served here so a real
     # Deepgram voice call with barge-in can be tried against DispatchDesk without running VoxGraph's server.
-    voxgraph_static = vox_root / "static"
-    if (voxgraph_static / "index.html").is_file():
-        app.mount("/try", StaticFiles(directory=voxgraph_static, html=True), name="voxgraph-voice-client")
+    if vox_root is not None:
+        voxgraph_static = vox_root / "static"
+        if (voxgraph_static / "index.html").is_file():
+            app.mount("/try", StaticFiles(directory=voxgraph_static, html=True), name="voxgraph-voice-client")
 
     return app
 

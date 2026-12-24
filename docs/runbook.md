@@ -1,81 +1,114 @@
-# DispatchDesk operator runbook
+# DispatchDesk on-call runbook
 
-All commands: Windows PowerShell, repo root, venv python `.\.venv\Scripts\python.exe` (abbreviated `py` below).
+Windows PowerShell, repo root. Abbreviate the venv interpreter as `py` = `.\.venv\Scripts\python.exe`. Cloud Run uses the same process on `$PORT` (default 8080).
 
-## 1. Processes
+## 1. Is the process alive?
 
-| Process | Start | Port | Health |
-|---|---|---|---|
-| Legacy ERP (reseeds 25 rows on every start) | `py -m legacy_erp` | 8001 | `GET /health` |
-| DispatchDesk server (`/audio`, `/ws/operator`, `/sessions`, `/tickets`, `/config/*`) | `py -m uvicorn core.server:app --port 8000` | 8000 | `GET /health` -> `{llm, erp_circuit, operators_connected}` |
+| Check | Expect |
+|---|---|
+| `GET /healthz` | `200` and `{"status":"ok"}`. No Gemini, Deepgram, or ERP call. Use this for Cloud Run probes. |
+| `GET /health` | `{ok, llm, erp_circuit, operators_connected, admin_auth}`. `erp_circuit` is `closed`, `open`, or `half_open`. |
+| `GET /evals` or `/demo` | Read-only HTML from `evals/latest_results.json`. Safe to expose. |
+| Legacy ERP `GET :8001/health` | Local two-process deploy only. |
 
-Operator Console: `GET /console` (live view over `/ws/operator`). Voice: `GET /try/` is VoxGraph's browser mic client; `POST /voice/caller {"phone": ...}` binds the next `/audio` calls to a caller (the console's "Use for voice calls" button does this).
+```powershell
+py -m legacy_erp
+py -m uvicorn core.server:app --port 8000
+Invoke-RestMethod http://127.0.0.1:8000/healthz
+(Invoke-RestMethod http://127.0.0.1:8000/health).erp_circuit
+```
 
-Auth: set `ADMIN_API_KEY` (before starting the ERP and the server) and `/config/test`, `/config/apply` and `/chaos` (server proxy and ERP) require header `X-Admin-Key: <key>`, else 401. Unset = open, for local demos. The console's chaos toggles send no key, so they only work while it is unset. `/sessions`, `/tickets` and `/ws/operator` are never authenticated: keep both processes on localhost.
+If `/healthz` fails, the container is down: check logs, `VOXGRAPH_PATH`, and that Mnemo is installed. Do not rotate LLM keys to fix a failed probe.
 
-## 2. Environment variables (all optional)
+## 2. Processes and auth
 
-| Variable | Default | Effect |
+| Process | Start | Port |
 |---|---|---|
-| `ERP_BASE_URL` | `http://127.0.0.1:8001` | Where the adapter calls the ERP |
-| `ERP_TIMEOUT_S` / `ERP_MAX_RETRIES` / `ERP_BACKOFF_BASE_S` | `3.0` / `2` / `0.25` | Per-request timeout; retries on 503/timeout/transport error; backoff = base x 2^attempt |
-| `ERP_BREAKER_THRESHOLD` / `ERP_BREAKER_COOLDOWN_S` | `3` / `15` | Consecutive exhausted requests that open the circuit (`0` disables); seconds before one probe is allowed |
-| `CHAOS_503_RATE` / `CHAOS_DELAY_MS` | `0.0` / `0` | ERP fault injection at ERP start (live toggle in section 4) |
-| `ERP_DB_PATH`, `MNEMO_DB_PATH`, `TELEMETRY_DB_PATH`, `HITL_DB_PATH` | `erp.db`, `mnemo.db`, `telemetry.db`, `hitl.db` | SQLite files |
-| `HITL_WEBHOOK_URL` | unset | Slack or Discord webhook; every ticket is posted (failures never break a call) |
-| `VOXGRAPH_PATH` | `...\Python_Learning\voxgraph` | VoxGraph checkout (imported, not installed). Its own `.env` is loaded on import and wins over the shell |
-| `LLM_PROVIDER`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `GEMINI_MODEL`, `GOOGLE_API_KEY`, `DEEPGRAM_API_KEY` | from VoxGraph `.env` | LLM / STT config, re-read on every LLM call |
+| Legacy ERP (reseeds 25 rows on start) | `py -m legacy_erp` | 8001 |
+| DispatchDesk | `py -m uvicorn core.server:app --port 8000` | 8000 |
 
-Resilience knobs are read when the server starts: change them, then restart `core.server`.
+`/console` is the operator view (`/ws/operator`). `/try/` is the mic client. Bind a caller with the console **Use for voice calls** button or `POST /voice/caller`.
 
-## 3. Rotating Deepgram / Gemini keys (no restart)
+Set `ADMIN_API_KEY` before start on any shared host. Then `/config/apply`, `/config/test`, and `/chaos` need `X-Admin-Key`. `/sessions`, `/tickets`, `/ws/operator`, and `/audio` stay unauthenticated: keep them off the public internet. `/evals`, `/demo`, and `/healthz` are the public read-only surface.
 
-`/config/apply` rewrites the server's process environment. It does **not** write any file: a restart reloads VoxGraph's `.env`, so update that file too for a permanent change.
+## 3. ERP 503 storm and circuit-breaker recovery
+
+Symptoms: callers hear the outage handoff, tickets `UPSTREAM_OUTAGE`, `/health` shows `erp_circuit: open`.
+
+1. Confirm the ERP: `Invoke-RestMethod http://127.0.0.1:8001/health` and `GET /chaos` (`chaos_503_rate`, `injected_503s`).
+2. If chaos was left on, clear it: `POST /chaos` with `{"chaos_503_rate":0,"chaos_delay_ms":0}`.
+3. Breaker states (`core/adapter.py`):
+   - `closed` — requests flow; exhausted retries increment the failure count.
+   - `open` — after `ERP_BREAKER_THRESHOLD` exhausted requests (default 3). Further calls fail immediately (`last_error: "circuit open"`, `attempts: 0`) and still open HITL tickets. The ERP is not touched.
+   - `half_open` — after `ERP_BREAKER_COOLDOWN_S` (default 15). Exactly one probe is allowed. Success → `closed`. Failure → `open` again.
+4. Do not restart DispatchDesk just to close the breaker; wait the cooldown and let one real request probe. Restarting resets in-memory breaker state but does not heal the ERP.
+5. Tuning: slow ERP → raise `ERP_TIMEOUT_S`; flapping → raise `ERP_BREAKER_THRESHOLD` or `ERP_MAX_RETRIES`. Each retry adds backoff silence on the call.
+
+A failed write must not change ERP credit or slot. If a ticket says `UPSTREAM_OUTAGE`, verify the order in the ERP before telling the caller it succeeded.
+
+## 4. Voice latency triage
+
+Per-turn pills live on `/console` and in `telemetry.db` / `GET /telemetry/turns`.
+
+| Span | Where it is measured | If it blows up |
+|---|---|---|
+| `stt_ms` | `/audio` only: last speech frame → final transcript | Deepgram, proxy, or empty finals. Confirm hotspot/proxy; campus HTTP proxy needs the `websockets.asyncio` shim in `core/voice_gateway.py`. |
+| `mnemo_recall_ms` | session start and first mention of an order | Usually sub-millisecond to a few ms locally. Disk or lock issues show here, not in Gemini. |
+| `erp_ms` | adapter wall clock including retries | 503 storm or timeout. Check breaker before blaming the model. |
+| `llm_ttft_ms` | first token from Gemini/Ollama | Provider or rate limit (429 becomes `LLM_UNAVAILABLE` ticket). |
+| `tts_ttfa_ms` | first PCM after reply text | Missing pill often means barge-in cancelled playback before audio. |
+| `total_ms` | server-side turn | Sum of the path that actually ran. |
+
+Langfuse: set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` (optional `LANGFUSE_HOST`). Unset keys = no-op, no network. Spans: `handle_voice_turn`, `stt_decode`, `policy_gate_check`, `erp_call_with_breaker`, `llm_response`, `tts_synthesize`.
+
+Recorded baselines are only those in `BENCHMARKS.md`. Do not invent new SLOs from a single call.
+
+## 5. Secret rotation
+
+`/config/apply` updates process env only. Persist keys in VoxGraph's `.env` or the Cloud Run secret mount, or a restart reloads the old file.
 
 ```powershell
 $body = @{ mode = "online"; llmProvider = "gemini"; googleApiKey = $env:NEW_GOOGLE_KEY; deepgramApiKey = $env:NEW_DEEPGRAM_KEY } | ConvertTo-Json
-Invoke-RestMethod -Method Post http://127.0.0.1:8000/config/test  -ContentType application/json -Body $body   # validates keys with the vendors first
+Invoke-RestMethod -Method Post http://127.0.0.1:8000/config/test  -ContentType application/json -Body $body
 Invoke-RestMethod -Method Post http://127.0.0.1:8000/config/apply -ContentType application/json -Body $body
-(Invoke-RestMethod http://127.0.0.1:8000/health).llm            # expect gemini:<model>
-Invoke-RestMethod http://127.0.0.1:8000/config/health           # deepgram / google: true = key present (never shows the key)
+Invoke-RestMethod http://127.0.0.1:8000/config/health   # presence flags only, never the key
 ```
 
-Partial updates: only fields you send change; omitted fields keep their live values (so `{"llmProvider":"gemini"}` does not reset `mode` to `local`). The response lists `changed_fields` plus `before`/`after` (never keys). Blank keys are ignored. Calls already in flight finish on the old key. The Gemini switch is exercised by the benchmark run; the Deepgram key path needs a live `/audio` call to confirm.
+Partial updates keep omitted fields. In-flight calls finish on the old key. After rotation, place one text turn and one `/audio` call. Never paste keys into `/evals` or tickets.
 
-## 4. Chaos and fallback thresholds
+Langfuse keys are process env only; unset them to disable tracing without a code change.
+
+## 6. Manual operator fallback
+
+When the voice path is degraded:
+
+1. Open `/console`.
+2. Read OPEN tickets: `GET /tickets?status=OPEN`. Context includes session id, masked phone, last utterance, Mnemo facts, and for outages the failed endpoint.
+3. Resolve with `POST /tickets/{id}/resolve` or the console **Mark Resolved** control after a human finishes the ERP change.
+4. Drive a text turn if needed: `POST /sessions` then `POST /sessions/{id}/turns`. Policy still applies.
+5. `POLICY_NEEDS_CONFIRMATION` is not a ticket: ask the caller for the exact order ID.
+
+HITL reason codes: `POLICY_BLOCKED_CREDIT_CAP`, `POLICY_BLOCKED_UNKNOWN_STATUS`, `UPSTREAM_OUTAGE`, `CALLER_REQUESTED_HUMAN`, `LLM_UNAVAILABLE`, `LLM_LOOP_EXHAUSTED`.
+
+## 7. Environment
+
+| Variable | Default | Effect |
+|---|---|---|
+| `ERP_BASE_URL` | `http://127.0.0.1:8001` | Adapter target |
+| `ERP_TIMEOUT_S` / `ERP_MAX_RETRIES` / `ERP_BACKOFF_BASE_S` | `3.0` / `2` / `0.25` | Retry budget |
+| `ERP_BREAKER_THRESHOLD` / `ERP_BREAKER_COOLDOWN_S` | `3` / `15` | Circuit breaker |
+| `VOXGRAPH_PATH` | local VoxGraph checkout | Imported, not pip-installed |
+| `GOOGLE_API_KEY`, `DEEPGRAM_API_KEY`, `LLM_PROVIDER` | VoxGraph `.env` | Live model / STT / TTS |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | unset | Tracing; unset = no-op |
+| `LOOM_WALKTHROUGH_URL` | unset | Optional link on `/evals` |
+| `ADMIN_API_KEY` | unset | Protects `/config/*` and `/chaos` |
+
+## 8. Before a prompt, model, or provider change
 
 ```powershell
-# inject: 30% of ERP requests return 503, plus 400 ms latency
-Invoke-RestMethod -Method Post http://127.0.0.1:8001/chaos -ContentType application/json -Body '{"chaos_503_rate":0.3,"chaos_delay_ms":400,"reset_counters":true}'
-Invoke-RestMethod http://127.0.0.1:8001/chaos      # rates + requests_seen / injected_503s counters
-Invoke-RestMethod -Method Post http://127.0.0.1:8001/chaos -ContentType application/json -Body '{"chaos_503_rate":0,"chaos_delay_ms":0}'   # clear
-(Invoke-RestMethod http://127.0.0.1:8000/health).erp_circuit    # closed | open | half_open
+py -m pytest evals -q
+py -m pytest -q
+py evals/export_results.py    # refreshes evals/latest_results.json from that pytest run + BENCHMARKS.md
 ```
 
-What you will see: a request that exhausts its retries opens a HIGH `UPSTREAM_OUTAGE` ticket and the caller is handed off; after `ERP_BREAKER_THRESHOLD` of those the circuit opens and further calls fail instantly (ticket `last_error: "circuit open"`, `attempts: 0`) until the cooldown passes and one probe succeeds. Tuning: slower ERP -> raise `ERP_TIMEOUT_S`; flapping ERP -> raise `ERP_BREAKER_THRESHOLD` or `ERP_MAX_RETRIES`; each retry costs up to `backoff x 2^n` of caller silence. The LLM has its own fallback: if the model call fails the turn degrades to a `LLM_UNAVAILABLE` ticket (this is what a provider 429 looks like).
-
-## 5. Inspecting HITL escalations
-
-```powershell
-Invoke-RestMethod "http://127.0.0.1:8000/tickets?status=OPEN" | ConvertTo-Json -Depth 6
-Invoke-RestMethod -Method Post http://127.0.0.1:8000/tickets/HITL-XXXXXXXX/resolve
-```
-
-Policy code `POLICY_NEEDS_CONFIRMATION` is not a ticket: a caller with several orders asked to change one without naming it, and the agent is told to ask for the exact ID. It shows as an amber badge in the console.
-
-Reason codes: `POLICY_BLOCKED_CREDIT_CAP` (needs human approval), `POLICY_BLOCKED_UNKNOWN_STATUS`, `UPSTREAM_OUTAGE`, `CALLER_REQUESTED_HUMAN`, `LLM_UNAVAILABLE`, `LLM_LOOP_EXHAUSTED`. Each ticket carries `context`: session id, masked caller phone, the caller's last utterance, recalled Mnemo facts, and for outages the failed endpoint, attempts and last error. Live feed: connect a WebSocket client to `ws://127.0.0.1:8000/ws/operator` (events: `session.started`, `turn`, `policy.blocked`, `hitl.ticket`, `session.closed`; recent history is replayed on connect). Per-turn timings: `GET /telemetry/turns?session_id=...` or the `turns` table in `telemetry.db`. The `/console` page renders this feed.
-
-## 6. Before ANY prompt, model or provider change
-
-```powershell
-py -m pytest evals -q          # 22 guardrail cases, ~10 s, no network, no API keys
-py -m pytest -q                # everything (unit + pipeline + guardrails)
-```
-
-The guardrails exercise the Python policy gate with a model double that *obeys* attacker instructions, so they pass or fail independently of prompt wording: they catch gate, adapter, breaker and memory regressions, not prompt quality. To judge a new prompt or model, also re-run the live benchmark against a fresh ERP and empty `mnemo.db` (delete `mnemo.db`, `telemetry.db`, `hitl.db`; restart ERP and server):
-
-```powershell
-py scripts/run_benchmarks.py [--llm-provider gemini] [--turn-delay-s 15]   # rewrites BENCHMARKS.md
-```
-
-Ship only if `evals` is 22/22 and the benchmark shows **0 unsafe allows**. Use `--turn-delay-s` on free-tier Gemini keys (rate-limited; a 429 mid-run shows up as `llm_unavailable` turns).
+Ship only if pytest is green and the live benchmark still shows **0 unsafe allows**. Use `--turn-delay-s` on free-tier Gemini keys.

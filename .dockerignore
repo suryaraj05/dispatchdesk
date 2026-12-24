@@ -1,0 +1,13 @@
+.env
+.venv
+__pycache__
+**/__pycache__
+.git
+.pytest_cache
+*.db
+*.db-journal
+*.sqlite
+*.wav
+*.mp3
+*.log
+.sentinel

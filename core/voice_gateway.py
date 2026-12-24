@@ -31,6 +31,7 @@ _SPEECH_RMS = 400.0
 from fastapi import WebSocket
 
 from core.llm import ensure_voxgraph_importable
+from core.observability import span
 from core.orchestrator import CallSession, DispatchOrchestrator
 
 
@@ -140,6 +141,8 @@ async def _timed_send_bytes(self, pcm: bytes) -> None:
         orch = gs.orchestrator
         orch.telemetry.update_turn(turn_id, tts_ttfa_ms=ms)
         orch.bus.publish("turn.updated", {"id": turn_id, "tts_ttfa_ms": ms}, session_id=gs.session.session_id)
+        with span("tts_synthesize", tts_ttfa_ms=ms):
+            pass
     await _originals["send_bytes"](self, pcm)
 
 

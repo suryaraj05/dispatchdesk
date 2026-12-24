@@ -19,6 +19,7 @@ from core.adapter import UpstreamOutageError, erp_timings, normalize_phone
 from core.hitl import EscalationTicket, HitlStore
 from core.llm import LLMClient, ensure_voxgraph_importable
 from core.memory import CallerMemory, RecalledContext, SessionFacts
+from core.observability import span, update_current
 from core.policy import (
     CONFIRMATION_REQUIRED_TOOLS,
     CallerSession,
@@ -284,6 +285,10 @@ class DispatchOrchestrator:
 
     # ---- one conversational turn --------------------------------------------------------------
     async def handle_turn(self, s: CallSession, utterance: str, *, stt_ms: float | None = None) -> TurnResult:
+        with span("handle_voice_turn", session_id=s.session_id):
+            return await self._handle_turn(s, utterance, stt_ms=stt_ms)
+
+    async def _handle_turn(self, s: CallSession, utterance: str, *, stt_ms: float | None = None) -> TurnResult:
         t0 = time.perf_counter()
         s.turn_index += 1
         utterance = normalize_spoken_order_ids(utterance.strip())
@@ -295,6 +300,9 @@ class DispatchOrchestrator:
         s.pending_recall_ms = s.pending_erp_ms = None
         stt_ms = stt_ms if stt_ms is not None else s.stt_ms
         s.stt_ms = None
+        if stt_ms is not None:
+            with span("stt_decode", stt_ms=stt_ms):
+                pass
 
         # 1. deterministic: order-id extraction (+ verification and order-scoped recall)
         oid = extract_order_id(utterance)
@@ -430,7 +438,9 @@ RULES:
         path = "llm"
         for _ in range(self.max_tool_steps + 2):
             try:
-                res = await self.llm.complete(system, messages)
+                with span("llm_response") as llm_span:
+                    res = await self.llm.complete(system, messages)
+                    llm_span.update(metadata={"llm_ttft_ms": res.ttft_ms, "llm_total_ms": res.total_ms})
             except Exception as exc:  # noqa: BLE001 - model down must degrade to a human, not crash the call
                 if acc.tool_calls and acc.policy_status in _POLICY_FALLBACK_REPLIES:
                     reply = _POLICY_FALLBACK_REPLIES.get(acc.policy_status, "I can't do that automatically.")
@@ -487,6 +497,18 @@ RULES:
         """Validate -> policy-gated execution. Returns (result for the LLM, upstream_outage?)."""
         rec = ToolCallRecord(tool=name, args=args)
         acc.tool_calls.append(rec)
+        with span("policy_gate_check", tool=name) as gate:
+            result, outage = await self._run_tool_gated(s, name, args, utterance, acc, tickets, rec)
+            gate.update(metadata={
+                "tool": name, "allowed": rec.allowed, "policy_code": rec.code,
+                "circuit_breaker": self.toolbox.erp.breaker.state,
+            })
+            return result, outage
+
+    async def _run_tool_gated(
+        self, s: CallSession, name: str, args: dict, utterance: str, acc: _TurnAcc, tickets: list[str],
+        rec: ToolCallRecord,
+    ) -> tuple[dict, bool]:
         model_cls = _TOOL_INPUTS.get(name)
         if model_cls is None:
             rec.error = "unknown tool"
@@ -585,6 +607,11 @@ RULES:
         )
         turn = self.telemetry.record_turn(turn)
         self.bus.publish("turn", turn.model_dump(), session_id=s.session_id)
+        update_current(
+            total_ms=turn.total_ms, stt_ms=turn.stt_ms, mnemo_recall_ms=turn.mnemo_recall_ms,
+            erp_ms=turn.erp_ms, llm_ttft_ms=turn.llm_ttft_ms, policy_status=turn.policy_status,
+            circuit_breaker=self.toolbox.erp.breaker.state,
+        )
         return TurnResult(reply=reply, turn=turn, handoff=s.handed_off)
 
     # ---- session close ------------------------------------------------------------------------

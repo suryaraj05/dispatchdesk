@@ -27,6 +27,24 @@ def ensure_voxgraph_importable() -> Path:
     return root
 
 
+def voxgraph_available() -> bool:
+    try:
+        ensure_voxgraph_importable()
+        return True
+    except RuntimeError:
+        return False
+
+
+class MissingVoxGraphLLM:
+    """Public /evals and /healthz can boot without VoxGraph. Live turns fail closed to HITL."""
+
+    def describe(self) -> str:
+        return "unavailable:voxgraph-missing"
+
+    async def complete(self, system: str, messages: list[dict]) -> LLMResult:
+        raise RuntimeError("VoxGraph is not installed; set VOXGRAPH_PATH for live turns")
+
+
 @dataclass
 class LLMResult:
     text: str
