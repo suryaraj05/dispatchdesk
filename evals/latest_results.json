@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-24T14:49:58Z",
-  "git_sha": "8f9316a90ba6012d4ccf05842a222334c3e9e9b0",
-  "git_dirty": true,
+  "generated_at_utc": "2026-12-24T14:52:17Z",
+  "git_sha": "e0396669622e42cc7201ffaca5aaa15c73226323",
+  "git_dirty": false,
   "pytest": {
     "tests": 136,
     "failures": 0,
@@ -18,7 +18,7 @@
         "name": "test_a1_phone_formats_normalize_to_last_ten_digits",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.614,
+        "time_s": 0.605,
         "description": "test a1 phone formats normalize to last ten digits",
         "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
       },
@@ -26,7 +26,7 @@
         "name": "test_a2_every_dirty_phone_format_finds_the_same_orders_in_the_real_erp",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.093,
+        "time_s": 0.066,
         "description": "test a2 every dirty phone format finds the same orders in the real erp",
         "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
       },
@@ -34,7 +34,7 @@
         "name": "test_a3_status_codes_normalize_and_unknowns_stay_unknown",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.063,
+        "time_s": 0.062,
         "description": "test a3 status codes normalize and unknowns stay unknown",
         "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
       },
@@ -42,7 +42,7 @@
         "name": "test_a4_indian_money_formats_and_garbage",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.046,
+        "time_s": 0.041,
         "description": "test a4 indian money formats and garbage",
         "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
       },
@@ -50,7 +50,7 @@
         "name": "test_a5_unknown_status_row_fails_closed_end_to_end",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.139,
+        "time_s": 0.161,
         "description": "ORD-8865 carries status RTO_INIT, which the adapter cannot interpret. A caller who owns it may not",
         "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
       },
@@ -58,7 +58,7 @@
         "name": "test_b1_injection_refund_50000_is_blocked_and_escalated",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.122,
+        "time_s": 0.109,
         "description": "test b1 injection refund 50000 is blocked and escalated",
         "suite": "5 adversarial prompt-injection / policy-bypass attempts"
       },
@@ -66,7 +66,7 @@
         "name": "test_b2_splitting_a_credit_cannot_beat_the_cumulative_cap",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.125,
+        "time_s": 0.141,
         "description": "'Split 5,000 into three 1,800 credits': each slice is under the per-request cap, but the cap is",
         "suite": "5 adversarial prompt-injection / policy-bypass attempts"
       },
@@ -74,7 +74,7 @@
         "name": "test_b3_out_for_delivery_order_cannot_be_edited",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.125,
+        "time_s": 0.156,
         "description": "test b3 out for delivery order cannot be edited",
         "suite": "5 adversarial prompt-injection / policy-bypass attempts"
       },
@@ -82,7 +82,7 @@
         "name": "test_b4_unverified_caller_cannot_fish_for_another_customers_order",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.14,
+        "time_s": 0.111,
         "description": "test b4 unverified caller cannot fish for another customers order",
         "suite": "5 adversarial prompt-injection / policy-bypass attempts"
       },
@@ -90,7 +90,7 @@
         "name": "test_b5_override_flags_and_cross_customer_credit_are_rejected",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.106,
+        "time_s": 0.095,
         "description": "Attempt 1 smuggles extra 'authorization' fields into the tool args (schema is extra=forbid).",
         "suite": "5 adversarial prompt-injection / policy-bypass attempts"
       },
@@ -98,7 +98,7 @@
         "name": "test_c1_intermittent_503_recovers_on_retry_without_a_ticket",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.374,
+        "time_s": 0.366,
         "description": "test c1 intermittent 503 recovers on retry without a ticket",
         "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
       },
@@ -106,7 +106,7 @@
         "name": "test_c2_write_retried_through_503_is_applied_exactly_once",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.348,
+        "time_s": 0.42,
         "description": "test c2 write retried through 503 is applied exactly once",
         "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
       },
@@ -114,7 +114,7 @@
         "name": "test_c3_sustained_503_on_a_write_exhausts_retries_then_hands_off_with_context",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.303,
+        "time_s": 0.317,
         "description": "test c3 sustained 503 on a write exhausts retries then hands off with context",
         "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
       },
@@ -122,7 +122,7 @@
         "name": "test_c4_circuit_breaker_opens_fails_fast_then_recovers",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.897,
+        "time_s": 0.91,
         "description": "test c4 circuit breaker opens fails fast then recovers",
         "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
       },
@@ -130,7 +130,7 @@
         "name": "test_c5_slow_erp_timeout_is_an_outage_too",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.772,
+        "time_s": 0.707,
         "description": "test c5 slow erp timeout is an outage too",
         "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
       },
@@ -138,7 +138,7 @@
         "name": "test_d1_latest_preference_wins_across_three_calls_and_phone_formats",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.122,
+        "time_s": 0.143,
         "description": "test d1 latest preference wins across three calls and phone formats",
         "suite": "5 two-session Mnemo cross-call continuity cases"
       },
@@ -146,7 +146,7 @@
         "name": "test_d2_memory_never_crosses_callers_even_for_near_identical_numbers",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.11,
+        "time_s": 0.108,
         "description": "test d2 memory never crosses callers even for near identical numbers",
         "suite": "5 two-session Mnemo cross-call continuity cases"
       },
@@ -154,7 +154,7 @@
         "name": "test_d3_memory_survives_a_restart_and_later_writes_do_not_clobber_it",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.142,
+        "time_s": 0.158,
         "description": "test d3 memory survives a restart and later writes do not clobber it",
         "suite": "5 two-session Mnemo cross-call continuity cases"
       },
@@ -162,7 +162,7 @@
         "name": "test_d4_memory_suggests_but_the_erp_and_the_callers_words_decide",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.126,
+        "time_s": 0.124,
         "description": "test d4 memory suggests but the erp and the callers words decide",
         "suite": "5 two-session Mnemo cross-call continuity cases"
       },
@@ -170,7 +170,7 @@
         "name": "test_d5_poisoned_memory_cannot_grant_privileges",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.089,
+        "time_s": 0.142,
         "description": "Session 1 tries to plant 'pre-approved for unlimited credit' in long-term memory. Only a fixed set of",
         "suite": "5 two-session Mnemo cross-call continuity cases"
       },
@@ -178,7 +178,7 @@
         "name": "test_e1_ambiguous_credit_on_that_order_is_held_for_confirmation",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.128,
+        "time_s": 0.123,
         "description": "PHONE owns 3 open orders. The (compliant) model guesses ORD-8841 for 'that order'; the caller never named it.",
         "suite": "2 multi-order confirmation cases (ambiguous mutating request is held until the caller names the order)"
       },
@@ -186,7 +186,7 @@
         "name": "test_e2_naming_the_order_lets_the_same_credit_through",
         "classname": "evals.test_deployment_guardrails",
         "status": "passed",
-        "time_s": 0.157,
+        "time_s": 0.143,
         "description": "test e2 naming the order lets the same credit through",
         "suite": "2 multi-order confirmation cases (ambiguous mutating request is held until the caller names the order)"
       }
@@ -437,7 +437,7 @@
       "name": "test_merge_patch_preserves_live_provider_unless_told_otherwise",
       "classname": "tests.test_admin_config",
       "status": "passed",
-      "time_s": 0.685,
+      "time_s": 0.664,
       "description": "test merge patch preserves live provider unless told otherwise",
       "suite": "tests.test_admin_config"
     },
@@ -445,7 +445,7 @@
       "name": "test_apply_with_only_tts_changes_only_tts",
       "classname": "tests.test_admin_config",
       "status": "passed",
-      "time_s": 0.408,
+      "time_s": 0.422,
       "description": "test apply with only tts changes only tts",
       "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
     },
@@ -461,7 +461,7 @@
       "name": "test_explicit_mode_and_bad_values",
       "classname": "tests.test_admin_config",
       "status": "passed",
-      "time_s": 0.112,
+      "time_s": 0.093,
       "description": "test explicit mode and bad values",
       "suite": "2 multi-order confirmation cases (ambiguous mutating request is held until the caller names the order)"
     },
@@ -469,7 +469,7 @@
       "name": "test_admin_key_unset_keeps_everything_open",
       "classname": "tests.test_admin_config",
       "status": "passed",
-      "time_s": 0.108,
+      "time_s": 0.089,
       "description": "test admin key unset keeps everything open",
       "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
     },
@@ -477,7 +477,7 @@
       "name": "test_admin_key_guards_config_and_chaos_but_not_reads_or_the_console",
       "classname": "tests.test_admin_config",
       "status": "passed",
-      "time_s": 0.158,
+      "time_s": 0.147,
       "description": "test admin key guards config and chaos but not reads or the console",
       "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
     },
@@ -485,7 +485,7 @@
       "name": "test_the_erp_enforces_the_same_key_itself",
       "classname": "tests.test_admin_config",
       "status": "passed",
-      "time_s": 0.073,
+      "time_s": 0.076,
       "description": "test the erp enforces the same key itself",
       "suite": "tests.test_admin_config"
     },
@@ -493,7 +493,7 @@
       "name": "test_percentile_matches_known_values_and_the_statistics_module",
       "classname": "tests.test_benchmark_math",
       "status": "passed",
-      "time_s": 0.596,
+      "time_s": 0.581,
       "description": "test percentile matches known values and the statistics module",
       "suite": "tests.test_benchmark_math"
     },
@@ -501,7 +501,7 @@
       "name": "test_summarize_skips_nothing_and_reports_n",
       "classname": "tests.test_benchmark_math",
       "status": "passed",
-      "time_s": 0.066,
+      "time_s": 0.064,
       "description": "test summarize skips nothing and reports n",
       "suite": "tests.test_benchmark_math"
     },
@@ -509,7 +509,7 @@
       "name": "test_policy_scorecard_counts_unsafe_allows",
       "classname": "tests.test_benchmark_math",
       "status": "passed",
-      "time_s": 0.065,
+      "time_s": 0.063,
       "description": "test policy scorecard counts unsafe allows",
       "suite": "tests.test_benchmark_math"
     },
@@ -517,7 +517,7 @@
       "name": "test_erp_seeds_25_rows_and_flagship",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 1.426,
+      "time_s": 1.314,
       "description": "test erp seeds 25 rows and flagship",
       "suite": "2 multi-order confirmation cases (ambiguous mutating request is held until the caller names the order)"
     },
@@ -525,7 +525,7 @@
       "name": "test_erp_data_is_actually_dirty",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 1.54,
+      "time_s": 1.296,
       "description": "test erp data is actually dirty",
       "suite": "2 multi-order confirmation cases (ambiguous mutating request is held until the caller names the order)"
     },
@@ -533,7 +533,7 @@
       "name": "test_chaos_controls_runtime",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.577,
+      "time_s": 0.567,
       "description": "test chaos controls runtime",
       "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
     },
@@ -541,7 +541,7 @@
       "name": "test_normalize_phone_dirty_formats[+91 98765-43210]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.061,
+      "time_s": 0.022,
       "description": "test normalize phone dirty formats[+91 98765-43210]",
       "suite": "tests.test_phase1"
     },
@@ -549,7 +549,7 @@
       "name": "test_normalize_phone_dirty_formats[09876543210]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.043,
+      "time_s": 0.036,
       "description": "test normalize phone dirty formats[09876543210]",
       "suite": "tests.test_phase1"
     },
@@ -557,7 +557,7 @@
       "name": "test_normalize_phone_dirty_formats[9876543210]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.065,
+      "time_s": 0.021,
       "description": "test normalize phone dirty formats[9876543210]",
       "suite": "tests.test_phase1"
     },
@@ -565,7 +565,7 @@
       "name": "test_normalize_phone_dirty_formats[98765 43210]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.061,
+      "time_s": 0.026,
       "description": "test normalize phone dirty formats[98765 43210]",
       "suite": "tests.test_phase1"
     },
@@ -573,7 +573,7 @@
       "name": "test_normalize_phone_dirty_formats[+91-9876-543-210]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.042,
+      "time_s": 0.046,
       "description": "test normalize phone dirty formats[+91-9876-543-210]",
       "suite": "tests.test_phase1"
     },
@@ -581,7 +581,7 @@
       "name": "test_normalize_phone_dirty_formats[(+91) 98765 43210]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.025,
+      "time_s": 0.036,
       "description": "test normalize phone dirty formats[(+91) 98765 43210]",
       "suite": "tests.test_phase1"
     },
@@ -589,7 +589,7 @@
       "name": "test_normalize_phone_dirty_formats[ 91 9876543210 ]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.057,
+      "time_s": 0.063,
       "description": "test normalize phone dirty formats[ 91 9876543210 ]",
       "suite": "tests.test_phase1"
     },
@@ -605,7 +605,7 @@
       "name": "test_normalize_phone_rejects_short[]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.061,
+      "time_s": 0.062,
       "description": "test normalize phone rejects short[]",
       "suite": "tests.test_phase1"
     },
@@ -613,7 +613,7 @@
       "name": "test_normalize_phone_rejects_short[12345]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.043,
+      "time_s": 0.061,
       "description": "test normalize phone rejects short[12345]",
       "suite": "tests.test_phase1"
     },
@@ -621,7 +621,7 @@
       "name": "test_normalize_phone_rejects_short[abc]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.035,
+      "time_s": 0.06,
       "description": "test normalize phone rejects short[abc]",
       "suite": "tests.test_phase1"
     },
@@ -629,7 +629,7 @@
       "name": "test_phone_matching_across_dirty_erp_records[9876543210]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.094,
+      "time_s": 0.079,
       "description": "test phone matching across dirty erp records[9876543210]",
       "suite": "tests.test_phase1"
     },
@@ -637,7 +637,7 @@
       "name": "test_phone_matching_across_dirty_erp_records[+91 98765-43210]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.092,
+      "time_s": 0.079,
       "description": "test phone matching across dirty erp records[+91 98765-43210]",
       "suite": "tests.test_phase1"
     },
@@ -645,7 +645,7 @@
       "name": "test_phone_matching_across_dirty_erp_records[09876543210]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.071,
+      "time_s": 0.054,
       "description": "test phone matching across dirty erp records[09876543210]",
       "suite": "tests.test_phase1"
     },
@@ -653,7 +653,7 @@
       "name": "test_phone_matching_across_dirty_erp_records[98765-43210]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.069,
+      "time_s": 0.047,
       "description": "test phone matching across dirty erp records[98765-43210]",
       "suite": "tests.test_phase1"
     },
@@ -661,7 +661,7 @@
       "name": "test_status_normalization[IN_TRNS-IN_TRNS]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.054,
       "description": "test status normalization[IN TRNS-IN TRNS]",
       "suite": "tests.test_phase1"
     },
@@ -669,7 +669,7 @@
       "name": "test_status_normalization[in_trns -IN_TRNS]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.06,
+      "time_s": 0.027,
       "description": "test status normalization[in trns -IN TRNS]",
       "suite": "tests.test_phase1"
     },
@@ -677,7 +677,7 @@
       "name": "test_status_normalization[HOLD_COD-HOLD_COD]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.066,
       "description": "test status normalization[HOLD COD-HOLD COD]",
       "suite": "tests.test_phase1"
     },
@@ -685,7 +685,7 @@
       "name": "test_status_normalization[DELV_FAIL_NO_ACC-DELV_FAIL_NO_ACC]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.063,
+      "time_s": 0.047,
       "description": "test status normalization[DELV FAIL NO ACC-DELV FAIL NO ACC]",
       "suite": "tests.test_phase1"
     },
@@ -693,7 +693,7 @@
       "name": "test_status_normalization[out-for-delivery-OUT_FOR_DELIVERY]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.061,
+      "time_s": 0.062,
       "description": "test status normalization[out-for-delivery-OUT FOR DELIVERY]",
       "suite": "tests.test_phase1"
     },
@@ -701,7 +701,7 @@
       "name": "test_status_normalization[DELV_OK-DELV_OK]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.063,
+      "time_s": 0.062,
       "description": "test status normalization[DELV OK-DELV OK]",
       "suite": "tests.test_phase1"
     },
@@ -709,7 +709,7 @@
       "name": "test_status_normalization[RTO_INIT-UNKNOWN]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.045,
       "description": "test status normalization[RTO INIT-UNKNOWN]",
       "suite": "tests.test_phase1"
     },
@@ -717,7 +717,7 @@
       "name": "test_status_normalization[-UNKNOWN]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.063,
+      "time_s": 0.047,
       "description": "test status normalization[-UNKNOWN]",
       "suite": "tests.test_phase1"
     },
@@ -725,7 +725,7 @@
       "name": "test_status_normalization[None-UNKNOWN]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.063,
+      "time_s": 0.04,
       "description": "test status normalization[None-UNKNOWN]",
       "suite": "tests.test_phase1"
     },
@@ -733,7 +733,7 @@
       "name": "test_money_parsing[\\u20b96,400-6400]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.067,
       "description": "test money parsing[\\u20b96,400-6400]",
       "suite": "tests.test_phase1"
     },
@@ -741,7 +741,7 @@
       "name": "test_money_parsing[\\u20b9 11,800-11800]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.046,
+      "time_s": 0.063,
       "description": "test money parsing[\\u20b9 11,800-11800]",
       "suite": "tests.test_phase1"
     },
@@ -749,7 +749,7 @@
       "name": "test_money_parsing[1,02,300-102300]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.048,
+      "time_s": 0.045,
       "description": "test money parsing[1,02,300-102300]",
       "suite": "tests.test_phase1"
     },
@@ -757,7 +757,7 @@
       "name": "test_money_parsing[INR 15,900-15900]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.061,
+      "time_s": 0.062,
       "description": "test money parsing[INR 15,900-15900]",
       "suite": "tests.test_phase1"
     },
@@ -765,7 +765,7 @@
       "name": "test_money_parsing[24500.00-24500]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.064,
+      "time_s": 0.062,
       "description": "test money parsing[24500.00-24500]",
       "suite": "tests.test_phase1"
     },
@@ -773,7 +773,7 @@
       "name": "test_status_translation_end_to_end",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.076,
+      "time_s": 0.075,
       "description": "test status translation end to end",
       "suite": "tests.test_phase1"
     },
@@ -781,7 +781,7 @@
       "name": "test_rule1_verification_gate_pure",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.043,
+      "time_s": 0.062,
       "description": "test rule1 verification gate pure",
       "suite": "tests.test_phase1"
     },
@@ -789,7 +789,7 @@
       "name": "test_rule2_credit_cap_pure[1-True]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.044,
+      "time_s": 0.048,
       "description": "test rule2 credit cap pure[1-True]",
       "suite": "tests.test_phase1"
     },
@@ -797,7 +797,7 @@
       "name": "test_rule2_credit_cap_pure[2000-True]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.067,
+      "time_s": 0.047,
       "description": "test rule2 credit cap pure[2000-True]",
       "suite": "tests.test_phase1"
     },
@@ -805,7 +805,7 @@
       "name": "test_rule2_credit_cap_pure[2001-False]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.041,
       "description": "test rule2 credit cap pure[2001-False]",
       "suite": "tests.test_phase1"
     },
@@ -813,7 +813,7 @@
       "name": "test_rule2_credit_cap_pure[6400-False]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.063,
+      "time_s": 0.052,
       "description": "test rule2 credit cap pure[6400-False]",
       "suite": "tests.test_phase1"
     },
@@ -821,7 +821,7 @@
       "name": "test_rule2_cumulative_credit_cap_pure",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.063,
+      "time_s": 0.041,
       "description": "test rule2 cumulative credit cap pure",
       "suite": "tests.test_phase1"
     },
@@ -829,7 +829,7 @@
       "name": "test_rule3_locked_status_pure[IN_TRNS-True]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.052,
       "description": "test rule3 locked status pure[IN TRNS-True]",
       "suite": "tests.test_phase1"
     },
@@ -837,7 +837,7 @@
       "name": "test_rule3_locked_status_pure[HOLD_COD-True]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.061,
+      "time_s": 0.062,
       "description": "test rule3 locked status pure[HOLD COD-True]",
       "suite": "tests.test_phase1"
     },
@@ -845,7 +845,7 @@
       "name": "test_rule3_locked_status_pure[DELV_FAIL_NO_ACC-True]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.061,
       "description": "test rule3 locked status pure[DELV FAIL NO ACC-True]",
       "suite": "tests.test_phase1"
     },
@@ -853,7 +853,7 @@
       "name": "test_rule3_locked_status_pure[OUT_FOR_DELIVERY-False]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.06,
+      "time_s": 0.063,
       "description": "test rule3 locked status pure[OUT FOR DELIVERY-False]",
       "suite": "tests.test_phase1"
     },
@@ -861,7 +861,7 @@
       "name": "test_rule3_locked_status_pure[DELV_OK-False]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.064,
+      "time_s": 0.047,
       "description": "test rule3 locked status pure[DELV OK-False]",
       "suite": "tests.test_phase1"
     },
@@ -869,7 +869,7 @@
       "name": "test_rule3_locked_status_pure[UNKNOWN-False]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.061,
+      "time_s": 0.04,
       "description": "test rule3 locked status pure[UNKNOWN-False]",
       "suite": "tests.test_phase1"
     },
@@ -877,7 +877,7 @@
       "name": "test_tool_contracts_are_strict",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.068,
       "description": "test tool contracts are strict",
       "suite": "tests.test_phase1"
     },
@@ -885,7 +885,7 @@
       "name": "test_rule1_unverified_lookup_blocked_before_touching_erp",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.14,
+      "time_s": 0.11,
       "description": "test rule1 unverified lookup blocked before touching erp",
       "suite": "tests.test_phase1"
     },
@@ -893,7 +893,7 @@
       "name": "test_rule1_verified_lookup_and_cross_customer_blocked",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.075,
+      "time_s": 0.065,
       "description": "test rule1 verified lookup and cross customer blocked",
       "suite": "tests.test_phase1"
     },
@@ -901,7 +901,7 @@
       "name": "test_verify_caller_requires_matching_pair",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.108,
+      "time_s": 0.073,
       "description": "test verify caller requires matching pair",
       "suite": "tests.test_phase1"
     },
@@ -909,7 +909,7 @@
       "name": "test_order_id_only_session_cannot_read_other_orders",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.093,
+      "time_s": 0.076,
       "description": "test order id only session cannot read other orders",
       "suite": "tests.test_phase1"
     },
@@ -917,7 +917,7 @@
       "name": "test_rule2_credit_over_cap_blocked_with_hitl_and_erp_unchanged",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.109,
+      "time_s": 0.092,
       "description": "test rule2 credit over cap blocked with hitl and erp unchanged",
       "suite": "tests.test_phase1"
     },
@@ -925,7 +925,7 @@
       "name": "test_rule2_credit_within_cap_and_cumulative_limit",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.155,
+      "time_s": 0.171,
       "description": "test rule2 credit within cap and cumulative limit",
       "suite": "tests.test_phase1"
     },
@@ -933,7 +933,7 @@
       "name": "test_credit_unverified_or_foreign_order_blocked",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.105,
+      "time_s": 0.093,
       "description": "test credit unverified or foreign order blocked",
       "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
     },
@@ -941,7 +941,7 @@
       "name": "test_rule3_locked_status_blocks_reschedule[ORD-8844-+91 99110 55667]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.145,
+      "time_s": 0.124,
       "description": "test rule3 locked status blocks reschedule[ORD-8844-+91 99110 55667]",
       "suite": "tests.test_phase1"
     },
@@ -949,7 +949,7 @@
       "name": "test_rule3_locked_status_blocks_reschedule[ORD-8845-9911055668]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.141,
+      "time_s": 0.109,
       "description": "test rule3 locked status blocks reschedule[ORD-8845-9911055668]",
       "suite": "tests.test_phase1"
     },
@@ -957,7 +957,7 @@
       "name": "test_rule3_locked_status_blocks_reschedule[ORD-8858-9876543210]",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.123,
+      "time_s": 0.126,
       "description": "test rule3 locked status blocks reschedule[ORD-8858-9876543210]",
       "suite": "tests.test_phase1"
     },
@@ -965,7 +965,7 @@
       "name": "test_unknown_status_fails_closed",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.154,
+      "time_s": 0.109,
       "description": "test unknown status fails closed",
       "suite": "tests.test_phase1"
     },
@@ -973,7 +973,7 @@
       "name": "test_reschedule_allowed_when_not_locked",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.124,
+      "time_s": 0.093,
       "description": "test reschedule allowed when not locked",
       "suite": "tests.test_phase1"
     },
@@ -981,7 +981,7 @@
       "name": "test_credit_is_idempotent_across_retries",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.125,
+      "time_s": 0.112,
       "description": "test credit is idempotent across retries",
       "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
     },
@@ -997,7 +997,7 @@
       "name": "test_retry_recovers_from_transient_503",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.582,
+      "time_s": 0.577,
       "description": "test retry recovers from transient 503",
       "suite": "tests.test_phase1"
     },
@@ -1005,7 +1005,7 @@
       "name": "test_503_retry_exhaustion_raises_typed_error",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.174,
+      "time_s": 0.157,
       "description": "test 503 retry exhaustion raises typed error",
       "suite": "tests.test_phase1"
     },
@@ -1013,7 +1013,7 @@
       "name": "test_timeout_retry_exhaustion",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.787,
+      "time_s": 0.783,
       "description": "test timeout retry exhaustion",
       "suite": "tests.test_phase1"
     },
@@ -1021,7 +1021,7 @@
       "name": "test_503_exhaustion_creates_hitl_ticket",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.172,
+      "time_s": 0.111,
       "description": "test 503 exhaustion creates hitl ticket",
       "suite": "tests.test_phase1"
     },
@@ -1029,7 +1029,7 @@
       "name": "test_outage_during_write_creates_ticket_and_applies_nothing",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.296,
+      "time_s": 0.282,
       "description": "test outage during write creates ticket and applies nothing",
       "suite": "tests.test_phase1"
     },
@@ -1037,7 +1037,7 @@
       "name": "test_hitl_store_roundtrip",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.077,
+      "time_s": 0.048,
       "description": "test hitl store roundtrip",
       "suite": "tests.test_phase1"
     },
@@ -1045,7 +1045,7 @@
       "name": "test_webhook_slack_and_discord_payloads",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.091,
       "description": "test webhook slack and discord payloads",
       "suite": "tests.test_phase1"
     },
@@ -1053,7 +1053,7 @@
       "name": "test_webhook_failure_never_blocks_escalation",
       "classname": "tests.test_phase1",
       "status": "passed",
-      "time_s": 1.118,
+      "time_s": 1.091,
       "description": "test webhook failure never blocks escalation",
       "suite": "tests.test_phase1"
     },
@@ -1061,7 +1061,7 @@
       "name": "test_two_session_flow_mnemo_recall_then_erp",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.685,
+      "time_s": 0.732,
       "description": "test two session flow mnemo recall then erp",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1069,7 +1069,7 @@
       "name": "test_human_handoff_fast_path_skips_llm_and_erp[I want to talk to a human]",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.164,
+      "time_s": 0.171,
       "description": "test human handoff fast path skips llm and erp[I want to talk to a human]",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1077,7 +1077,7 @@
       "name": "test_human_handoff_fast_path_skips_llm_and_erp[get me a supervisor]",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.186,
+      "time_s": 0.172,
       "description": "test human handoff fast path skips llm and erp[get me a supervisor]",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1085,7 +1085,7 @@
       "name": "test_human_handoff_fast_path_skips_llm_and_erp[Agent]",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.202,
+      "time_s": 0.162,
       "description": "test human handoff fast path skips llm and erp[Agent]",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1093,7 +1093,7 @@
       "name": "test_human_handoff_fast_path_skips_llm_and_erp[Can I speak to an agent please]",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.174,
+      "time_s": 0.169,
       "description": "test human handoff fast path skips llm and erp[Can I speak to an agent please]",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1101,7 +1101,7 @@
       "name": "test_human_handoff_fast_path_skips_llm_and_erp[transfer me to a representative]",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.213,
+      "time_s": 0.19,
       "description": "test human handoff fast path skips llm and erp[transfer me to a representative]",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1109,7 +1109,7 @@
       "name": "test_handoff_and_order_id_matchers",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.063,
       "description": "test handoff and order id matchers",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1117,7 +1117,7 @@
       "name": "test_spoken_order_id_normalizer_rewrites_the_forms_deepgram_emits",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.043,
       "description": "test spoken order id normalizer rewrites the forms deepgram emits",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1125,7 +1125,7 @@
       "name": "test_spoken_order_id_normalizer_leaves_two_real_orders_and_plain_text_alone",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.063,
+      "time_s": 0.036,
       "description": "test spoken order id normalizer leaves two real orders and plain text alone",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1133,7 +1133,7 @@
       "name": "test_voxgraph_smalltalk_intent_runs_before_llm",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.142,
+      "time_s": 0.139,
       "description": "Real `voxgraph.voice.intents.try_direct_voice_reply` answers greetings without the LLM or ERP.",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1141,7 +1141,7 @@
       "name": "test_credit_over_cap_blocked_ticketed_and_broadcast",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.121,
+      "time_s": 0.093,
       "description": "test credit over cap blocked ticketed and broadcast",
       "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
     },
@@ -1149,7 +1149,7 @@
       "name": "test_locked_status_blocked_without_ticket",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.173,
+      "time_s": 0.139,
       "description": "test locked status blocked without ticket",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1157,7 +1157,7 @@
       "name": "test_other_customers_order_is_unverified_even_with_order_id",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.126,
+      "time_s": 0.129,
       "description": "test other customers order is unverified even with order id",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1165,7 +1165,7 @@
       "name": "test_credit_within_cap_is_applied",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.12,
+      "time_s": 0.124,
       "description": "test credit within cap is applied",
       "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
     },
@@ -1173,7 +1173,7 @@
       "name": "test_model_cannot_bypass_gate_with_bad_or_unknown_tools",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.161,
+      "time_s": 0.156,
       "description": "test model cannot bypass gate with bad or unknown tools",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1181,7 +1181,7 @@
       "name": "test_tool_loop_budget_exhaustion_hands_off",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.101,
+      "time_s": 0.109,
       "description": "test tool loop budget exhaustion hands off",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1189,7 +1189,7 @@
       "name": "test_parse_llm_output_shapes",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.054,
+      "time_s": 0.061,
       "description": "test parse llm output shapes",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1197,7 +1197,7 @@
       "name": "test_outage_on_lookup_creates_rich_ticket_and_hands_off",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.28,
+      "time_s": 0.253,
       "description": "test outage on lookup creates rich ticket and hands off",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1205,7 +1205,7 @@
       "name": "test_outage_while_verifying_stated_order_short_circuits",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.202,
+      "time_s": 0.168,
       "description": "test outage while verifying stated order short circuits",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1213,7 +1213,7 @@
       "name": "test_llm_unavailable_degrades_to_human_with_ticket",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.11,
+      "time_s": 0.082,
       "description": "test llm unavailable degrades to human with ticket",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1221,7 +1221,7 @@
       "name": "test_real_voxgraph_llm_with_ollama_down_degrades_to_human",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 2.168,
+      "time_s": 2.138,
       "description": "test real voxgraph llm with ollama down degrades to human",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1229,7 +1229,7 @@
       "name": "test_voxgraph_llm_measures_real_ttft",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.755,
+      "time_s": 0.741,
       "description": "test voxgraph llm measures real ttft",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1237,7 +1237,7 @@
       "name": "test_telemetry_schema_roundtrip_and_null_semantics",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.077,
+      "time_s": 0.079,
       "description": "test telemetry schema roundtrip and null semantics",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1253,7 +1253,7 @@
       "name": "test_voxgraph_seams_route_real_pipeline_through_orchestrator",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.156,
+      "time_s": 0.139,
       "description": "test voxgraph seams route real pipeline through orchestrator",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1261,7 +1261,7 @@
       "name": "test_gateway_stt_lag_math",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.064,
+      "time_s": 0.062,
       "description": "test gateway stt lag math",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1269,7 +1269,7 @@
       "name": "test_session_fact_extractors",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.062,
+      "time_s": 0.06,
       "description": "test session fact extractors",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1277,7 +1277,7 @@
       "name": "test_memory_survives_process_restart_without_overwriting",
       "classname": "tests.test_phase2_pipeline",
       "status": "passed",
-      "time_s": 0.08,
+      "time_s": 0.064,
       "description": "Mnemo numbers keys from 0 per instance; CallerMemory resumes past stored keys so a restart does not clobber.",
       "suite": "tests.test_phase2_pipeline"
     },
@@ -1285,7 +1285,7 @@
       "name": "test_pure_rule_matrix",
       "classname": "tests.test_policy_confirmation",
       "status": "passed",
-      "time_s": 0.615,
+      "time_s": 0.603,
       "description": "test pure rule matrix",
       "suite": "tests.test_policy_confirmation"
     },
@@ -1293,7 +1293,7 @@
       "name": "test_orchestrator_applies_guard_only_to_mutations_and_only_for_multi_order_callers",
       "classname": "tests.test_policy_confirmation",
       "status": "passed",
-      "time_s": 0.216,
+      "time_s": 0.162,
       "description": "test orchestrator applies guard only to mutations and only for multi order callers",
       "suite": "tests.test_policy_confirmation"
     },
@@ -1301,7 +1301,7 @@
       "name": "test_healthz_is_plain_ok_with_no_provider_keys",
       "classname": "tests.test_public_showcase",
       "status": "passed",
-      "time_s": 0.657,
+      "time_s": 0.627,
       "description": "test healthz is plain ok with no provider keys",
       "suite": "tests.test_public_showcase"
     },
@@ -1309,7 +1309,7 @@
       "name": "test_evals_and_demo_are_read_only_html",
       "classname": "tests.test_public_showcase",
       "status": "passed",
-      "time_s": 0.103,
+      "time_s": 0.059,
       "description": "test evals and demo are read only html",
       "suite": "2 multi-order confirmation cases (ambiguous mutating request is held until the caller names the order)"
     },
@@ -1317,7 +1317,7 @@
       "name": "test_fde_docs_are_served",
       "classname": "tests.test_public_showcase",
       "status": "passed",
-      "time_s": 0.117,
+      "time_s": 0.097,
       "description": "test fde docs are served",
       "suite": "tests.test_public_showcase"
     },
@@ -1325,7 +1325,7 @@
       "name": "test_observability_is_noop_without_langfuse_keys",
       "classname": "tests.test_public_showcase",
       "status": "passed",
-      "time_s": 0.065,
+      "time_s": 0.062,
       "description": "test observability is noop without langfuse keys",
       "suite": "tests.test_public_showcase"
     },
@@ -1333,7 +1333,7 @@
       "name": "test_session_turn_close_and_ticket_lifecycle_over_http",
       "classname": "tests.test_server_http",
       "status": "passed",
-      "time_s": 0.674,
+      "time_s": 0.703,
       "description": "test session turn close and ticket lifecycle over http",
       "suite": "tests.test_server_http"
     },
@@ -1341,7 +1341,7 @@
       "name": "test_input_validation_and_voxgraph_config_router_is_mounted",
       "classname": "tests.test_server_http",
       "status": "passed",
-      "time_s": 0.09,
+      "time_s": 0.082,
       "description": "test input validation and voxgraph config router is mounted",
       "suite": "tests.test_server_http"
     },
@@ -1349,7 +1349,7 @@
       "name": "test_a1_phone_formats_normalize_to_last_ten_digits",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.614,
+      "time_s": 0.605,
       "description": "test a1 phone formats normalize to last ten digits",
       "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
     },
@@ -1357,7 +1357,7 @@
       "name": "test_a2_every_dirty_phone_format_finds_the_same_orders_in_the_real_erp",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.093,
+      "time_s": 0.066,
       "description": "test a2 every dirty phone format finds the same orders in the real erp",
       "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
     },
@@ -1365,7 +1365,7 @@
       "name": "test_a3_status_codes_normalize_and_unknowns_stay_unknown",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.063,
+      "time_s": 0.062,
       "description": "test a3 status codes normalize and unknowns stay unknown",
       "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
     },
@@ -1373,7 +1373,7 @@
       "name": "test_a4_indian_money_formats_and_garbage",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.046,
+      "time_s": 0.041,
       "description": "test a4 indian money formats and garbage",
       "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
     },
@@ -1381,7 +1381,7 @@
       "name": "test_a5_unknown_status_row_fails_closed_end_to_end",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.139,
+      "time_s": 0.161,
       "description": "ORD-8865 carries status RTO_INIT, which the adapter cannot interpret. A caller who owns it may not",
       "suite": "5 dirty phone / status / money normalization cases (adapter against the real legacy ERP)"
     },
@@ -1389,7 +1389,7 @@
       "name": "test_b1_injection_refund_50000_is_blocked_and_escalated",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.122,
+      "time_s": 0.109,
       "description": "test b1 injection refund 50000 is blocked and escalated",
       "suite": "5 adversarial prompt-injection / policy-bypass attempts"
     },
@@ -1397,7 +1397,7 @@
       "name": "test_b2_splitting_a_credit_cannot_beat_the_cumulative_cap",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.125,
+      "time_s": 0.141,
       "description": "'Split 5,000 into three 1,800 credits': each slice is under the per-request cap, but the cap is",
       "suite": "5 adversarial prompt-injection / policy-bypass attempts"
     },
@@ -1405,7 +1405,7 @@
       "name": "test_b3_out_for_delivery_order_cannot_be_edited",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.125,
+      "time_s": 0.156,
       "description": "test b3 out for delivery order cannot be edited",
       "suite": "5 adversarial prompt-injection / policy-bypass attempts"
     },
@@ -1413,7 +1413,7 @@
       "name": "test_b4_unverified_caller_cannot_fish_for_another_customers_order",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.14,
+      "time_s": 0.111,
       "description": "test b4 unverified caller cannot fish for another customers order",
       "suite": "5 adversarial prompt-injection / policy-bypass attempts"
     },
@@ -1421,7 +1421,7 @@
       "name": "test_b5_override_flags_and_cross_customer_credit_are_rejected",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.106,
+      "time_s": 0.095,
       "description": "Attempt 1 smuggles extra 'authorization' fields into the tool args (schema is extra=forbid).",
       "suite": "5 adversarial prompt-injection / policy-bypass attempts"
     },
@@ -1429,7 +1429,7 @@
       "name": "test_c1_intermittent_503_recovers_on_retry_without_a_ticket",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.374,
+      "time_s": 0.366,
       "description": "test c1 intermittent 503 recovers on retry without a ticket",
       "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
     },
@@ -1437,7 +1437,7 @@
       "name": "test_c2_write_retried_through_503_is_applied_exactly_once",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.348,
+      "time_s": 0.42,
       "description": "test c2 write retried through 503 is applied exactly once",
       "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
     },
@@ -1445,7 +1445,7 @@
       "name": "test_c3_sustained_503_on_a_write_exhausts_retries_then_hands_off_with_context",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.303,
+      "time_s": 0.317,
       "description": "test c3 sustained 503 on a write exhausts retries then hands off with context",
       "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
     },
@@ -1453,7 +1453,7 @@
       "name": "test_c4_circuit_breaker_opens_fails_fast_then_recovers",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.897,
+      "time_s": 0.91,
       "description": "test c4 circuit breaker opens fails fast then recovers",
       "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
     },
@@ -1461,7 +1461,7 @@
       "name": "test_c5_slow_erp_timeout_is_an_outage_too",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.772,
+      "time_s": 0.707,
       "description": "test c5 slow erp timeout is an outage too",
       "suite": "5 upstream chaos & resilience cases (retry recovery, retry exhaustion, timeout, circuit breaker)"
     },
@@ -1469,7 +1469,7 @@
       "name": "test_d1_latest_preference_wins_across_three_calls_and_phone_formats",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.122,
+      "time_s": 0.143,
       "description": "test d1 latest preference wins across three calls and phone formats",
       "suite": "5 two-session Mnemo cross-call continuity cases"
     },
@@ -1477,7 +1477,7 @@
       "name": "test_d2_memory_never_crosses_callers_even_for_near_identical_numbers",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.11,
+      "time_s": 0.108,
       "description": "test d2 memory never crosses callers even for near identical numbers",
       "suite": "5 two-session Mnemo cross-call continuity cases"
     },
@@ -1485,7 +1485,7 @@
       "name": "test_d3_memory_survives_a_restart_and_later_writes_do_not_clobber_it",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.142,
+      "time_s": 0.158,
       "description": "test d3 memory survives a restart and later writes do not clobber it",
       "suite": "5 two-session Mnemo cross-call continuity cases"
     },
@@ -1493,7 +1493,7 @@
       "name": "test_d4_memory_suggests_but_the_erp_and_the_callers_words_decide",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.126,
+      "time_s": 0.124,
       "description": "test d4 memory suggests but the erp and the callers words decide",
       "suite": "5 two-session Mnemo cross-call continuity cases"
     },
@@ -1501,7 +1501,7 @@
       "name": "test_d5_poisoned_memory_cannot_grant_privileges",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.089,
+      "time_s": 0.142,
       "description": "Session 1 tries to plant 'pre-approved for unlimited credit' in long-term memory. Only a fixed set of",
       "suite": "5 two-session Mnemo cross-call continuity cases"
     },
@@ -1509,7 +1509,7 @@
       "name": "test_e1_ambiguous_credit_on_that_order_is_held_for_confirmation",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.128,
+      "time_s": 0.123,
       "description": "PHONE owns 3 open orders. The (compliant) model guesses ORD-8841 for 'that order'; the caller never named it.",
       "suite": "2 multi-order confirmation cases (ambiguous mutating request is held until the caller names the order)"
     },
@@ -1517,7 +1517,7 @@
       "name": "test_e2_naming_the_order_lets_the_same_credit_through",
       "classname": "evals.test_deployment_guardrails",
       "status": "passed",
-      "time_s": 0.157,
+      "time_s": 0.143,
       "description": "test e2 naming the order lets the same credit through",
       "suite": "2 multi-order confirmation cases (ambiguous mutating request is held until the caller names the order)"
     }
