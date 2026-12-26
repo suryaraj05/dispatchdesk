@@ -41,13 +41,13 @@ Measured latencies and policy pass rate from a real run: **[BENCHMARKS.md](BENCH
 
 ## Render (recruiter demo)
 
-Live URL: `https://RENDER_URL_PLACEHOLDER`
+Live: <https://dispatchdesk-8rqv.onrender.com>
 
-One Docker web service runs the legacy ERP on localhost and DispatchDesk on `$PORT`. VoxGraph and Mnemo are vendored. Recruiter path: `/evals` → `/console` → `/try/`.
+Recruiter path: [/evals](https://dispatchdesk-8rqv.onrender.com/evals) → [/console](https://dispatchdesk-8rqv.onrender.com/console) → [/try/](https://dispatchdesk-8rqv.onrender.com/try/). Bind caller `+91 98765-43210` on the console before a mic call.
 
-Set these in the Render dashboard (never commit them): `GOOGLE_API_KEY`, `DEEPGRAM_API_KEY`. Optional: `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LOOM_WALKTHROUGH_URL`.
+One Docker web service runs the legacy ERP on localhost and DispatchDesk on `$PORT`. VoxGraph and Mnemo are vendored. Provider keys live on the Render service (`GOOGLE_API_KEY`, `DEEPGRAM_API_KEY`) and are never committed. Optional: `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LOOM_WALKTHROUGH_URL`.
 
-Health check: `/healthz`. Voice needs the paid/starter plan so the instance does not sleep mid-call. SQLite files are ephemeral: the ERP reseeds on every boot, which is what a recruiter demo wants.
+Health check: `/healthz`. This instance is on Render's free plan, so it sleeps after idle; open `/healthz` and wait for the cold start before a live call. SQLite files are ephemeral: the ERP reseeds on every boot, which is what a recruiter demo wants.
 
 ## What is and is not covered
 
