@@ -111,7 +111,8 @@ tool call goes through the Python policy gate in <code>core/policy.py</code> bef
 <li><a href="/fde/scoping_doc.md">scoping_doc.md</a></li>
 <li><a href="/fde/runbook.md">runbook.md</a></li>
 <li><a href="/fde/postmortem.md">postmortem.md</a></li>
-<li><a href="/console">Operator console</a> (local / authenticated deployment)</li>
+<li><a href="/console">Operator console</a></li>
+<li><a href="/try/">Voice mic client</a> — bind caller <code>+91 98765-43210</code> on the console first</li>
 </ul>
 </main></body></html>"""
 

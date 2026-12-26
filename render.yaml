@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: dispatchdesk
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: TTS_PROVIDER
+        value: deepgram
+      - key: DEMO_MODE
+        value: "1"
+      - key: ERP_BASE_URL
+        value: http://127.0.0.1:8001
+      - key: VOXGRAPH_PATH
+        value: /app/vendor/voxgraph
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: DEEPGRAM_API_KEY
+        sync: false
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+      - key: LOOM_WALKTHROUGH_URL
+        sync: false

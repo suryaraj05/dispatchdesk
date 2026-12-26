@@ -14,11 +14,16 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
-DEFAULT_VOXGRAPH_PATH = Path(r"C:\Users\ssury\OneDrive\Dokumentumok\Python_Learning\voxgraph")
+_VENDOR_VOXGRAPH = Path(__file__).resolve().parent.parent / "vendor" / "voxgraph"
+DEFAULT_VOXGRAPH_PATH = Path(
+    os.getenv("VOXGRAPH_PATH")
+    or (_VENDOR_VOXGRAPH if (_VENDOR_VOXGRAPH / "voxgraph" / "__init__.py").is_file()
+        else r"C:\Users\ssury\OneDrive\Dokumentumok\Python_Learning\voxgraph")
+)
 
 
 def ensure_voxgraph_importable() -> Path:
-    """Put the VoxGraph repo on sys.path (env `VOXGRAPH_PATH`, default: this machine's checkout)."""
+    """Put the VoxGraph repo on sys.path (env `VOXGRAPH_PATH`, else vendored copy, else local checkout)."""
     root = Path(os.getenv("VOXGRAPH_PATH", DEFAULT_VOXGRAPH_PATH))
     if not (root / "voxgraph" / "__init__.py").is_file():
         raise RuntimeError(f"VoxGraph repo not found at {root}; set VOXGRAPH_PATH")
