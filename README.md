@@ -1,5 +1,12 @@
 # DispatchDesk
 
+[![Live evals](https://img.shields.io/badge/Live%20Evals-DispatchDesk-7C3AED?style=for-the-badge&logo=render&logoColor=white)](https://dispatchdesk-8rqv.onrender.com/evals)
+![Tests](https://img.shields.io/badge/pytest-136%2F136%20passing-16A34A?style=for-the-badge)
+![Adversarial evals](https://img.shields.io/badge/adversarial%20evals-22%2F22-2563EB?style=for-the-badge)
+![Unsafe allows](https://img.shields.io/badge/unsafe%20allows-0-0F766E?style=for-the-badge)
+
+**Live demo:** <https://dispatchdesk-8rqv.onrender.com/evals>
+
 **The problem.** A logistics company's ERP is the system of record, and it is a mess: five spellings of every phone number, cryptic status codes (`IN_TRNS`, `DELV_FAIL_NO_ACC`, one with a trailing space), money as `₹6,400` or `1,02,300`, no business rules, and it sometimes answers 503. They want callers to get answers and simple changes by voice, without the voice agent ever being the thing that decides who may do what.
 
 **The deployment.** DispatchDesk sits in front of that ERP. A voice/LLM front end (your VoxGraph) talks to the caller; your Mnemo remembers each caller across calls; and **every business rule lives in plain Python (`core/policy.py`), not in the prompt**: caller verification, a cumulative INR 2,000 autonomous credit cap per order, locked orders (out for delivery / delivered), fail-closed on unknown statuses. The model can only *propose* tool calls; the gate decides. When the gate says "needs a human", or the ERP is down, a ticket with full context goes to the HITL queue and the operator feed.
@@ -27,6 +34,17 @@ One-time setup (Python 3.11+): `python -m venv .venv`, then `.\.venv\Scripts\pip
 .\.venv\Scripts\python.exe -m legacy_erp                                  # 1. messy ERP on :8001 (reseeds on start)
 .\.venv\Scripts\python.exe -m uvicorn core.server:app --port 8000         # 2. DispatchDesk on :8000
 .\.venv\Scripts\python.exe scripts/run_benchmarks.py --turn-delay-s 15    # 3. 10 real turns -> BENCHMARKS.md
+```
+
+On Linux or macOS, using the vendored Mnemo and VoxGraph:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+export PYTHONPATH="$PWD/vendor/mnemo"
+python -m legacy_erp                                  # terminal 1
+python -m uvicorn core.server:app --port 8000         # terminal 2, with the same venv and PYTHONPATH
+python -m pytest -q                                   # verify
 ```
 
 Then open the **Operator Console** at <http://127.0.0.1:8000/console>: live transcript with per-turn millisecond pills, Mnemo memory inspector, HITL queue with a working "Mark Resolved", chaos toggles for the ERP, and a simulated-turn runner. Set `ADMIN_API_KEY` to protect `/config/*` and `/chaos` (see the runbook).
